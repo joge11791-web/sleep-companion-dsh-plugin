@@ -1,0 +1,44 @@
+{
+  "name": "sleep-companion-dsh-plugin",
+  "version": "1.2.2",
+  "description": "DeepSeek Harness bundle that registers the sleep-companion bedtime relaxation skill for adults 18+; free public welfare, no ads, no data collection.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "lib",
+    "skills",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Feng",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joge11791-web/sleep-companion-dsh-plugin.git"
+  },
+  "homepage": "https://joge11791-web.github.io/sleep-companion/",
+  "keywords": [
+    "deepseek",
+    "dsh",
+    "dsh-plugin",
+    "cordis",
+    "skill",
+    "sleep",
+    "bedtime",
+    "relaxation"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

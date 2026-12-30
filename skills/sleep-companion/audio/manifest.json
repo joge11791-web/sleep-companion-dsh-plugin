@@ -1,0 +1,48 @@
+{
+  "version": "1.2.2",
+  "stories": [
+    {
+      "id": "rain",
+      "title": "雨夜客栈",
+      "file": "story_rain.mp3",
+      "dur": 1188,
+      "note": "第 1 集（默认）；人声 + 雨声已混成一轨，说话时底噪自动压低，语速与音量已按曲线递减，结尾淡出到静音"
+    },
+    {
+      "id": "ferry",
+      "title": "雨夜渡船",
+      "file": "story_ferry.mp3",
+      "dur": 1187,
+      "note": "第 2 集；同一副嗓音、同一层雨声、同一套混音，19:46.8 收尾"
+    },
+    {
+      "id": "shop",
+      "title": "雨夜书铺",
+      "file": "story_shop.mp3",
+      "dur": 1183,
+      "note": "第 3 集；同一副嗓音、同一层雨声、同一套混音，19:43.3 收尾"
+    }
+  ],
+  "ambient": {
+    "id": "bed_rain_long",
+    "title": "轻雨声",
+    "file": "bed_rain_long.mp3",
+    "loop": false,
+    "dur": 1800,
+    "fallback": "bed_rain.mp3",
+    "fallbackLoop": true,
+    "note": "30 分钟长轨：开头 2 秒淡入、最后 60 秒渐弱到静音，播完自己停；60 秒短轨 bed_rain.mp3 留作兜底"
+  },
+  "fallback": "offline-pink-noise",
+  "spec": {
+    "format": "mp3",
+    "channels": 1,
+    "bitrate_kbps": 48,
+    "target_minutes": 20
+  },
+  "teaser": {
+    "file": "teaser_rain.mp3",
+    "dur": 40,
+    "note": "从第 1 集 0:25–1:05 剪出的 40 秒试听片，邀请页「先听 40 秒」使用"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "睡前陪伴 · 今晚一集",
+  "short_name": "睡前陪伴",
+  "description": "点一下就开始的一集声音陪伴，约 20 分钟，播完自己停。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

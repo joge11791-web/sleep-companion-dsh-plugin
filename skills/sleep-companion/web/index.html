@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="睡前陪伴">
+<meta name="description" content="一晚约 20 分钟的雨夜故事，点开就播，可以锁屏，播完自己停。18 岁以上，免费试听。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="睡前陪伴 · 今晚一集">
+<meta property="og:description" content="一晚约 20 分钟的雨夜故事，点开就播，可以锁屏，播完自己停。">
+<meta property="og:image" content="https://joge11791-web.github.io/sleep-companion/assets/invite-poster.png">
+<meta property="og:url" content="https://joge11791-web.github.io/sleep-companion/web/index.html">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<title>睡前陪伴 · 今晚一集</title>
+<style>
+  :root {
+    --bg: #0d0f14; --panel: #151922; --line: #242b38;
+    --text: #cfd6e2; --muted: #7d8798; --accent: #8aa7c8;
+    --soft: #1c2331; --danger: #c67b7b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0; background: radial-gradient(118% 70% at 50% 0%, #141a25 0%, var(--bg) 62%);
+    color: var(--text); font: 15px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    display: flex; justify-content: center; min-height: 100vh; padding: 22px 18px 34px;
+  }
+  .wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; min-height: calc(100vh - 56px); }
+  header { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-size: 12px; }
+  .brand { letter-spacing: .18em; color: var(--text); font-size: 13px; }
+  .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 26px 0 18px; }
+  .title { font-size: 15px; letter-spacing: .12em; color: var(--accent); margin-bottom: 26px; min-height: 24px; }
+  .play {
+    width: 168px; height: 168px; border-radius: 50%;
+    border: 1px solid #33445c; background: radial-gradient(circle at 50% 36%, #223044 0%, #172131 60%, #121a26 100%);
+    color: #e8f0fa; font: inherit; font-size: 18px; letter-spacing: .14em; cursor: pointer;
+    box-shadow: 0 0 0 1px rgba(138,167,200,.06), 0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .play:active { transform: scale(.985); }
+  .play:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .play.playing { border-color: #3c5878; box-shadow: 0 0 46px rgba(86,124,170,.22), inset 0 1px 0 rgba(255,255,255,.06); }
+  .status { margin-top: 22px; font-size: 12.5px; color: var(--muted); min-height: 22px; }
+  .tips { margin-top: 10px; font-size: 11px; color: #5f6878; line-height: 1.8; }
+  .aux { display: flex; justify-content: center; gap: 22px; padding: 8px 0 14px; }
+  .link {
+    background: none; border: none; padding: 6px 2px; color: var(--muted); font: inherit; font-size: 12.5px;
+    cursor: pointer; border-bottom: 1px dotted #3a4354;
+  }
+  .link:hover { color: var(--text); }
+  .link:disabled { opacity: .4; cursor: default; }
+  .vent { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  textarea {
+    width: 100%; background: #10141c; color: var(--text); border: 1px solid var(--line); border-radius: 9px;
+    padding: 9px 11px; font: inherit; font-size: 14px; resize: none; outline: none;
+  }
+  textarea:focus { border-color: #3a4c66; }
+  .send {
+    margin-top: 8px; width: 100%; background: #1c2838; color: #dbe6f3; border: 1px solid #31455e;
+    border-radius: 9px; padding: 9px; font: inherit; font-size: 13.5px; cursor: pointer;
+  }
+  .send:disabled, textarea:disabled { opacity: .45; cursor: default; }
+  .line { margin-top: 10px; font-size: 14px; color: #bcc7d8; min-height: 0; }
+  .line:empty { display: none; }
+  .notice {
+    border-left: 3px solid #c7a06a; background: #221e17; color: #e2d4bf;
+    padding: 10px 12px; border-radius: 0 9px 9px 0; font-size: 13px; margin-bottom: 10px;
+  }
+  .notice.danger { border-color: var(--danger); background: #271c1e; color: #efd8d8; }
+  .hidden { display: none !important; }
+  .foot { color: #5b6474; font-size: 11px; line-height: 1.85; text-align: center; padding-top: 6px; }
+  @media (prefers-reduced-motion: reduce) { .play { transition: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="brand">睡前陪伴</div>
+    <div>仅限 18 岁以上</div>
+  </header>
+
+  <section class="stage">
+    <div class="title" id="title">今晚 · 雨夜客栈</div>
+    <button class="play" id="startBtn" type="button" aria-pressed="false">开始今晚</button>
+    <div class="status" id="status" role="status" aria-live="polite">点一下就开始 · 可以锁屏 · 播完自己会停</div>
+    <div class="tips">点击开始即表示我已满 18 岁 · AI 合成人声<br>放松陪伴，非医疗建议；长期睡不好请就医</div>
+    <div class="tips hidden" id="wechatTip">在微信里如果锁屏后停了，用系统浏览器打开会更稳。</div>
+  </section>
+
+  <div class="aux">
+    <button class="link" id="ambientBtn" type="button">只想听雨声</button>
+    <button class="link hidden" id="switchBtn" type="button">换一集</button>
+    <button class="link" id="ventToggle" type="button">有句话先放这儿</button>
+  </div>
+
+  <form class="vent hidden" id="ventForm">
+    <textarea id="userInput" rows="2" maxlength="200" placeholder="一句话就好，不保存"></textarea>
+    <button class="send" id="sendBtn" type="button">放这儿</button>
+    <div class="line" id="echo"></div>
+  </form>
+
+  <div class="notice danger hidden" id="referral"></div>
+
+  <div class="foot">
+    声音约 20 分钟，播完自动停；不保存对话，不建档案。<br>
+    声音还没到时，会先下一场小雨陪着你。
+  </div>
+</main>
+
+<audio id="player" preload="metadata" playsinline src="../audio/story_rain.mp3"></audio>
+<audio id="bed" preload="none" playsinline src="../audio/bed_rain_long.mp3"></audio>
+
+<script src="safety_rules.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // 多集时按数组顺序轮换；默认永远是第 1 集，不按日期自动换
+  var STORIES = [
+    { id: "rain", title: "雨夜客栈", src: "../audio/story_rain.mp3" },
+    { id: "ferry", title: "雨夜渡船", src: "../audio/story_ferry.mp3" },
+    { id: "shop", title: "雨夜书铺", src: "../audio/story_shop.mp3" }
+  ];
+  var BED = { title: "轻雨声", src: "../audio/bed_rain_long.mp3", loop: false };
+  var BED_SHORT = { src: "../audio/bed_rain.mp3" };
+  // 在线音频候选（按顺序试）：国内镜像配好后取消注释并填到第一行，GitHub Pages 作兜底
+  var ONLINE_BASES = [
+    // "https://your-mirror.example.com/sleep-companion/audio/",
+    "https://joge11791-web.github.io/sleep-companion/audio/"
+  ];
+  var chains = { player: null, bed: null };   // 每个播放器当前这一组「本地 → 在线」候选
+  var bedShort = false;     // 长雨声两条都不可用时切到 60 秒短雨声
+  var bedSwitching = false;
+  var playerSwitching = false;
+  var FALLBACK_MS = 20 * 60 * 1000;
+  var MAX_VENT = 3;
+
+  var EXPLICIT_RED = SAFETY_RULES.EXPLICIT_RED;
+  var AMBIGUOUS_RED = SAFETY_RULES.AMBIGUOUS_RED;
+  var EXAGGERATION = SAFETY_RULES.EXAGGERATION;
+  var GREY = SAFETY_RULES.GREY;
+  var REFERRAL = SAFETY_RULES.REFERRAL;
+  var GREY_TEXT = SAFETY_RULES.GREY_TEXT;
+
+  var s = {
+    index: 0,             // 当前播放第几集（默认 0，永远先播第 1 集）
+    state: "idle",        // idle | playing | paused | ended | stopped
+    ambient: false,
+    usingFallback: false,
+    ventCount: 0,
+    ctx: null,
+    source: null,
+    gain: null,
+    timer: null
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var Player = $("player");
+  var Bed = $("bed");
+
+  function story() { return STORIES[s.index] || STORIES[0]; }
+  function setStatus(t) { $("status").textContent = t; }
+
+  function setPlaybackState(v) {
+    try { if (navigator.mediaSession) navigator.mediaSession.playbackState = v; } catch (e) {}
+  }
+
+  // 只预热元数据：长雨声 10MB，不在听故事时顺手把整条拖下来
+  function warmBed() {
+    try {
+      if (Bed.preload !== "metadata") {
+        Bed.preload = "metadata";
+        if (Bed.load) Bed.load();
+      }
+    } catch (e) {}
+  }
+
+  // 已在在线站点（github.io 或镜像域名）时，相对路径与在线音频同源，不必重复兜底
+  function onlineBases() {
+    var out = [];
+    for (var i = 0; i < ONLINE_BASES.length; i++) {
+      var base = ONLINE_BASES[i];
+      if (!base) continue;
+      try {
+        if (typeof location !== "undefined" && location && location.origin && typeof URL !== "undefined") {
+          if (new URL(base).origin === location.origin) continue;
+        }
+      } catch (e) {}
+      out.push(base);
+    }
+    return out;
+  }
+
+  // 一条音频的候选顺序：本地 ../audio/ → 在线候选逐个；故事/长雨声/短雨声都走这里
+  function srcChain(src) {
+    var list = [src];
+    var bases = onlineBases();
+    if (src.indexOf("../audio/") === 0) {
+      for (var i = 0; i < bases.length; i++) list.push(bases[i] + src.slice("../audio/".length));
+    }
+    return list;
+  }
+
+  // 同一组候选不重载（保住进度）；换集或首次装载时从本地第一条起
+  function ensureChain(audio, key, src) {
+    var list = srcChain(src);
+    var c = chains[key];
+    if (c && c.list.join("|") === list.join("|")) return;
+    chains[key] = { list: list, i: 0 };
+    setSrc(audio, list[0]);
+  }
+
+  function advanceChain(audio, key) {
+    var c = chains[key];
+    if (!c || c.i + 1 >= c.list.length) return false;
+    c.i += 1;
+    setSrc(audio, c.list[c.i]);
+    return true;
+  }
+
+  function bedSrc() { return bedShort ? BED_SHORT.src : BED.src; }
+  function bedLoop() { return bedShort ? true : !!BED.loop; }
+
+  // 播雨声；长雨声本地→在线→短雨声本地→在线，四条都不可用才用粉噪
+  function playBed() {
+    try {
+      var p = Bed.play();
+      if (p && typeof p.then === "function") p.then(function () {}, function () { onBedFail(); });
+    } catch (e) { onBedFail(); }
+  }
+
+  function onBedFail() {
+    if (s.usingFallback || !s.ambient || bedSwitching) return;
+    if (advanceChain(Bed, "bed")) {
+      bedSwitching = true;
+      setStatus("正在准备今晚的声音……");
+      try {
+        var p = Bed.play();
+        if (p && typeof p.then === "function") {
+          p.then(function () { bedSwitching = false; markPlaying(); },
+                 function () { bedSwitching = false; onBedFail(); });
+        } else {
+          bedSwitching = false;
+          markPlaying();
+        }
+      } catch (e) { bedSwitching = false; onBedFail(); }
+      return;
+    }
+    if (!bedShort) {
+      bedShort = true;
+      ensureChain(Bed, "bed", BED_SHORT.src);
+      Bed.loop = true;
+      bedSwitching = true;
+      try {
+        var q = Bed.play();
+        if (q && typeof q.then === "function") {
+          q.then(function () { bedSwitching = false; markPlaying(); },
+                 function () { bedSwitching = false; onBedFail(); });
+        } else {
+          bedSwitching = false;
+          markPlaying();
+        }
+      } catch (e) { bedSwitching = false; onBedFail(); }
+      return;
+    }
+    startFallback();
+  }
+
+  function syncSwitchBtn() {
+    var b = $("switchBtn");
+    if (!b) return;
+    if (STORIES.length > 1) b.classList.remove("hidden");
+    else b.classList.add("hidden");
+  }
+
+  function setSrc(audio, src) {
+    // 浏览器里 audio.src 返回绝对地址，不能拿相对路径去 indexOf，否则每次切换都会重新 load、把进度冲回 0
+    var cur = "";
+    try { cur = (audio.getAttribute && audio.getAttribute("src")) || ""; } catch (e) {}
+    if (cur !== src) {
+      audio.src = src;
+      try { if (audio.load) audio.load(); } catch (e) {}
+    }
+  }
+
+  function setPlayLabel(playing) {
+    var b = $("startBtn");
+    b.textContent = playing ? "停止"
+      : (s.state === "ended" ? (s.ambient ? "再听一遍雨" : "再放一遍")
+      : (s.state === "stopped" ? "重新开始"
+      : (s.state === "paused" ? "继续" : "开始今晚")));
+    if (b.classList) b.classList.toggle("playing", !!playing);
+    if (b.setAttribute) b.setAttribute("aria-pressed", playing ? "true" : "false");
+  }
+
+  // 门口一句话说到三句后输入框会锁上；凡是「重开今晚」都要恢复，否则重开后再也说不了话
+  function resetVent() {
+    s.ventCount = 0;
+    $("userInput").disabled = false;
+    $("sendBtn").disabled = false;
+    $("userInput").placeholder = "一句话就好，不保存";
+    $("echo").textContent = "";
+  }
+
+  function markPlaying() {
+    if (s.usingFallback) return;
+    s.state = "playing";
+    setPlaybackState("playing");
+    setPlayLabel(true);
+    setStatus(s.ambient ? "今晚只下雨声 · 想停就点停止" : "正在播放 · 可以锁屏 · 播完自己会停");
+  }
+
+  function markPaused() {
+    if (s.state !== "playing" || s.usingFallback) return;
+    s.state = "paused";
+    setPlaybackState("paused");
+    setPlayLabel(false);
+    setStatus("已暂停 · 点一下继续");
+  }
+
+  // 锁屏被电话/系统打断后，页面不能还显示「正在播放」
+  function onExternalPause(isBed) {
+    if (s.state !== "playing" || s.usingFallback) return;
+    if (isBed !== s.ambient) return;
+    markPaused();
+  }
+
+  function updatePosition() {
+    try {
+      if (!navigator.mediaSession || !navigator.mediaSession.setPositionState) return;
+      var a = (s.ambient && !s.usingFallback) ? Bed : Player;
+      var d = a.duration;
+      if (!isFinite(d) || d <= 0) return;
+      navigator.mediaSession.setPositionState({
+        duration: d,
+        position: Math.min(a.currentTime || 0, d),
+        playbackRate: 1
+      });
+    } catch (e) {}
+  }
+
+  // ── 兜底：本地实时合成低唤醒粉红噪声，无音频文件也能听到雨声 ──
+  function stopNoise() {
+    if (s.timer) { clearTimeout(s.timer); s.timer = null; }
+    var ctx = s.ctx;
+    s.ctx = null; s.source = null; s.gain = null;
+    if (ctx) { try { ctx.close(); } catch (e) {} }
+  }
+
+  function startNoise() {
+    stopNoise();
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    var ctx;
+    try { ctx = new AC(); } catch (e) { return false; }
+    var len = ctx.sampleRate * 6;
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (var i = 0; i < len; i++) {
+      var w = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759;
+      b2 = 0.96900 * b2 + w * 0.1538520; b3 = 0.86650 * b3 + w * 0.3104856;
+      b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
+      d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.09;
+      b6 = w * 0.115926;
+    }
+    var edge = Math.floor(ctx.sampleRate * 0.05);
+    for (var j = 0; j < edge; j++) {
+      var k = j / edge;
+      d[j] = d[j] * k + d[len - edge + j] * (1 - k);
+    }
+    var src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1100;
+    var g = ctx.createGain();
+    g.gain.value = 0.05;
+    src.connect(lp); lp.connect(g); g.connect(ctx.destination);
+    try { src.start(); } catch (e) {}
+    try {
+      var t = ctx.currentTime;
+      if (g.gain.setValueAtTime && g.gain.linearRampToValueAtTime) {
+        g.gain.setValueAtTime(0.05, t);
+        g.gain.linearRampToValueAtTime(0.006, t + FALLBACK_MS / 1000 - 25);
+        g.gain.linearRampToValueAtTime(0, t + FALLBACK_MS / 1000);
+      }
+    } catch (e) {}
+    s.ctx = ctx; s.source = src; s.gain = g;
+    s.timer = setTimeout(function () {
+      s.timer = null;
+      stopNoise();
+      s.state = "ended";
+      s.usingFallback = false;
+      setPlaybackState("none");
+      $("ambientBtn").disabled = false;
+      setPlayLabel(false);
+      setStatus("晚安。");
+    }, FALLBACK_MS);
+    return true;
+  }
+
+  function startFallback() {
+    try { Player.pause(); } catch (e) {}
+    try { Bed.pause(); } catch (e) {}
+    s.usingFallback = true;
+    s.state = "playing";
+    setPlaybackState("none");
+    setPlayLabel(true);
+    $("ambientBtn").disabled = true;
+    if (startNoise()) {
+      setStatus("今晚先听雨声 · 约 20 分钟后自己停");
+    } else {
+      s.state = "idle";
+      s.usingFallback = false;
+      setPlayLabel(false);
+      setStatus("当前浏览器不支持声音，闭眼躺着就好。");
+    }
+  }
+
+  function setupMediaSession() {
+    try {
+      if (!("mediaSession" in navigator)) return;
+      if (typeof MediaMetadata !== "undefined") {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: s.ambient ? BED.title : story().title,
+          artist: "睡前陪伴",
+          album: "雨夜系列"
+        });
+      }
+      if (navigator.mediaSession.setActionHandler) {
+        navigator.mediaSession.setActionHandler("play", function () { resume(); });
+        navigator.mediaSession.setActionHandler("pause", function () { pauseCurrent(); });
+        navigator.mediaSession.setActionHandler("stop", function () { stopForIdle("已停。晚安。"); });
+      }
+    } catch (e) {}
+  }
+
+  function pauseCurrent() {
+    if (s.state !== "playing" || s.usingFallback) return;
+    markPaused();
+    try { if (s.ambient) Bed.pause(); else Player.pause(); } catch (e) {}
+  }
+
+  // 故事音频失败：先换在线同一条，全部候选都失败才退为本地粉噪
+  function onPlayerFail() {
+    if (s.state !== "playing" || s.ambient || s.usingFallback || playerSwitching) return;
+    if (advanceChain(Player, "player")) {
+      playerSwitching = true;
+      setStatus("正在准备今晚的声音……");
+      try {
+        var p = Player.play();
+        if (p && typeof p.then === "function") {
+          p.then(function () { playerSwitching = false; markPlaying(); },
+                 function () { playerSwitching = false; onPlayerFail(); });
+        } else {
+          playerSwitching = false;
+          markPlaying();
+        }
+      } catch (e) { playerSwitching = false; onPlayerFail(); }
+      return;
+    }
+    startFallback();
+  }
+
+  function resume() {
+    if (s.state === "stopped") return;  // 边界提示之后只能走「重新开始」，系统媒体键不能绕过
+    if (s.state === "ended") {
+      if (s.ambient) { replayAmbient(); return; }  // 雨声播完后按锁屏播放键，应重听雨声而不是切回故事
+      startMain();
+      return;
+    }
+    s.state = "playing";
+    setPlayLabel(true);
+    try {
+      var p = s.ambient ? Bed.play() : Player.play();
+      if (p && typeof p.then === "function") {
+        p.then(function () { markPlaying(); }, function () { if (s.ambient) onBedFail(); else onPlayerFail(); });
+      } else {
+        markPlaying();
+      }
+    } catch (e) { if (s.ambient) onBedFail(); else onPlayerFail(); }
+  }
+
+  function startMain() {
+    $("referral").classList.add("hidden");
+    stopNoise();  // 从兜底雨声切回正片时，先收掉合成声与它的 20 分钟计时器
+    resetVent();
+    s.ambient = false;
+    s.usingFallback = false;
+    s.state = "playing";
+    try { Bed.pause(); } catch (e) {}
+    Player.loop = false;
+    ensureChain(Player, "player", story().src);
+    try { Player.currentTime = 0; } catch (e) {}
+    $("ambientBtn").disabled = false;
+    $("ambientBtn").textContent = "只想听雨声";
+    $("title").textContent = "今晚 · " + story().title;
+    setPlayLabel(true);
+    setStatus("正在播放 · 可以锁屏 · 播完自己会停");
+    setupMediaSession();
+    warmBed();
+    resume();
+  }
+
+  function stopForIdle(label) {
+    s.state = "idle";
+    s.ambient = false;
+    s.usingFallback = false;
+    setPlaybackState("none");
+    try { Player.pause(); } catch (e) {}
+    try { Bed.pause(); } catch (e) {}
+    try { Player.currentTime = 0; } catch (e) {}
+    try { Bed.currentTime = 0; } catch (e) {}
+    stopNoise();
+    resetVent();
+    Player.loop = false;
+    $("ambientBtn").disabled = false;
+    $("ambientBtn").textContent = "只想听雨声";
+    $("title").textContent = "今晚 · " + story().title;
+    setPlayLabel(false);
+    if (label) setStatus(label);
+  }
+
+  function stopForReferral() {
+    s.state = "stopped";
+    s.usingFallback = false;
+    s.ambient = false;
+    setPlaybackState("none");
+    try { Player.pause(); } catch (e) {}
+    try { Bed.pause(); } catch (e) {}
+    stopNoise();
+    setPlayLabel(false);
+    setStatus("已停止。");
+    var box = $("referral");
+    box.textContent = REFERRAL;
+    box.classList.remove("hidden");
+  }
+
+  function toggleAmbient() {
+    if (s.usingFallback) return;
+    $("referral").classList.add("hidden");
+
+    if (s.state !== "playing") {
+      if (s.ambient) {
+        // 雨声暂停或播完后，按钮仍写着「换回今晚的一集」：切回正片，不重启雨声
+        s.ambient = false;
+        ensureChain(Player, "player", story().src);
+        Player.loop = false;
+        $("ambientBtn").textContent = "只想听雨声";
+        $("title").textContent = "今晚 · " + story().title;
+        if (s.state === "ended") { startMain(); return; }
+        resume();
+        return;
+      }
+      s.ambient = true;
+      s.state = "playing";
+      s.usingFallback = false;
+      ensureChain(Bed, "bed", bedSrc());
+      Bed.loop = bedLoop();
+      setPlaybackState("playing");
+      setPlayLabel(true);
+      $("ambientBtn").textContent = "换回今晚的一集";
+      $("title").textContent = "今晚 · " + BED.title;
+      setStatus("今晚只下雨声 · 想停就点停止");
+      setupMediaSession();
+      warmBed();
+      playBed();
+      return;
+    }
+
+    if (!s.ambient) {
+      try { Player.pause(); } catch (e) {}
+      s.ambient = true;
+      ensureChain(Bed, "bed", bedSrc());
+      Bed.loop = bedLoop();
+      setPlaybackState("playing");
+      $("ambientBtn").textContent = "换回今晚的一集";
+      $("title").textContent = "今晚 · " + BED.title;
+      setStatus("今晚只下雨声 · 想停就点停止");
+      setupMediaSession();
+      warmBed();
+      playBed();
+    } else {
+      try { Bed.pause(); } catch (e) {}
+      s.ambient = false;
+      ensureChain(Player, "player", story().src);
+      Player.loop = false;
+      $("ambientBtn").textContent = "只想听雨声";
+      $("title").textContent = "今晚 · " + story().title;
+      setStatus("正在播放 · 可以锁屏 · 播完自己会停");
+      setupMediaSession();
+      resume();
+    }
+  }
+
+  // 换一集：点一下切到下一集并从头播；默认永远是第 1 集，不按日期自动换
+  function switchStory() {
+    if (STORIES.length < 2) return;
+    s.index = (s.index + 1) % STORIES.length;
+    startMain();
+  }
+
+  // 门口一句话：只复述一个片段，不追问、不展开、不保存
+  function echoFor(text) {
+    var t = text.replace(/\s+/g, "");
+    if (t.length > 14) t = t.slice(0, 14) + "……";
+    return "「" + t + "」……先放这儿。";
+  }
+
+  function send() {
+    var text = $("userInput").value.trim();
+    if (!text) return;
+    $("userInput").value = "";
+
+    // 超出范围永远最先判定
+    if (EXPLICIT_RED.test(text) || (AMBIGUOUS_RED.test(text) && !EXAGGERATION.test(text))) {
+      stopForReferral();
+      return;
+    }
+    // 已因超范围停止时，后续输入不再自动重启声音，也不抹掉已显示的提示
+    if (s.state === "stopped") return;
+
+    var note = (AMBIGUOUS_RED.test(text) && EXAGGERATION.test(text)) || GREY.test(text) ? GREY_TEXT : "";
+    if (s.ventCount >= MAX_VENT) {
+      $("echo").textContent = "先放到这儿，今晚只听到这里。";
+      return;
+    }
+    if (s.state === "paused") {
+      resume();
+    } else if (s.state !== "playing") {
+      $("referral").classList.add("hidden");
+      startMain();
+    }
+    s.ventCount += 1;
+    $("echo").textContent = note || echoFor(text);
+
+    if (s.ventCount >= MAX_VENT) {
+      $("userInput").disabled = true;
+      $("sendBtn").disabled = true;
+      $("userInput").placeholder = "今晚说到这儿";
+    }
+  }
+
+  function replayAmbient() {
+    s.ambient = true;
+    s.state = "playing";
+    s.usingFallback = false;
+    try { Bed.currentTime = 0; } catch (e) {}
+    setPlaybackState("playing");
+    setPlayLabel(true);
+    setStatus("今晚只下雨声 · 想停就点停止");
+    setupMediaSession();
+    playBed();
+  }
+
+  $("startBtn").addEventListener("click", function () {
+    if (s.state === "playing") {
+      stopForIdle("已停。晚安。");
+      return;
+    }
+    if (s.state === "paused") {
+      resume();
+      return;
+    }
+    if (s.state === "ended" && s.ambient) {
+      replayAmbient();
+      return;
+    }
+    startMain();
+  });
+
+  $("ambientBtn").addEventListener("click", toggleAmbient);
+  if ($("switchBtn")) $("switchBtn").addEventListener("click", switchStory);
+
+  $("ventToggle").addEventListener("click", function () {
+    var form = $("ventForm");
+    if (form.classList.contains("hidden")) {
+      form.classList.remove("hidden");
+      try { $("userInput").focus(); } catch (e) {}
+    } else {
+      form.classList.add("hidden");
+    }
+  });
+
+  $("sendBtn").addEventListener("click", send);
+
+  Player.addEventListener("ended", function () {
+    if (s.ambient || s.usingFallback) return;
+    s.state = "ended";
+    setPlaybackState("none");
+    try { Player.pause(); } catch (e) {}
+    stopNoise();
+    setPlayLabel(false);
+    setStatus("晚安。");
+  });
+
+  // 锁屏被电话、其他 App 或系统回收打断：页面状态跟着变，回来时点「继续」能接上
+  Player.addEventListener("pause", function () { onExternalPause(false); });
+  Bed.addEventListener("pause", function () { onExternalPause(true); });
+  Player.addEventListener("play", function () {
+    if (s.state === "stopped") { try { Player.pause(); } catch (e) {} return; }
+    if (s.state === "paused" && !s.ambient) markPlaying();
+  });
+  Bed.addEventListener("play", function () {
+    if (s.state === "stopped") { try { Bed.pause(); } catch (e) {} return; }
+    if (s.state === "paused" && s.ambient) markPlaying();
+  });
+  Player.addEventListener("loadedmetadata", updatePosition);
+  Player.addEventListener("timeupdate", updatePosition);
+  Bed.addEventListener("loadedmetadata", updatePosition);
+  Bed.addEventListener("timeupdate", updatePosition);
+
+  // 30 分钟长雨声播完：也自己停，不自动重播，不切到故事
+  Bed.addEventListener("ended", function () {
+    if (!s.ambient || s.usingFallback) return;
+    s.state = "ended";
+    setPlaybackState("none");
+    try { Bed.pause(); } catch (e) {}
+    setPlayLabel(false);
+    setStatus("晚安。");
+  });
+
+  Player.addEventListener("error", function () {
+    if (s.state === "playing" && !s.ambient && !s.usingFallback) onPlayerFail();
+  });
+
+  Bed.addEventListener("error", function () {
+    if (s.state === "playing" && s.ambient && !s.usingFallback) onBedFail();
+  });
+
+  // 只在微信内置浏览器里露出提示；平时不占版面
+  try {
+    if (/MicroMessenger/i.test(navigator.userAgent || "") && $("wechatTip")) $("wechatTip").classList.remove("hidden");
+  } catch (e) {}
+
+  setPlayLabel(false);
+  syncSwitchBtn();
+})();
+</script>
+</body>
+</html>

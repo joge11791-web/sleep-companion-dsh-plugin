@@ -1,0 +1,7 @@
+# DSH bundle profile patch for sleep-companion-dsh-plugin.
+# Applied automatically by `dsh plugin --profile <profile> add github:joge11791-web/sleep-companion-dsh-plugin`
+# id   = Cordis plugin id (export const name in lib/index.js)
+# name = npm package name declared in package.json
+- insert:
+    - id: sleep-companion-dsh-plugin
+      name: sleep-companion-dsh-plugin
