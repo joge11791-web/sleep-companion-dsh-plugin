@@ -1,4 +1,4 @@
-# 安装指南（sleep-companion v1.2.2）
+# 安装指南（sleep-companion v1.3.3）
 
 一份 Skill，多平台通用。`SKILL.md` 顶层仅保留 `name` / `description` / `metadata`，其余元信息收在 `metadata` 内；`description` 内含中文口语触发词，便于各宿主自动匹配。
 
@@ -14,7 +14,7 @@
 | Cursor | 解压到 `%USERPROFILE%\.cursor\skills\sleep-companion\` |
 | Claude Code | 解压到 `~/.claude/skills/sleep-companion/` |
 
-> 各平台菜单名称可能随版本调整，以实际界面为准。打包要求：**zip 根目录直接是 `SKILL.md`**（不是再套一层文件夹）；通用版 `dist/sleep-companion-skill.zip` 与市场版 `dist/sleep-companion-skill-workbuddy.zip` 均按此结构打包。两个市场包约 320 KB、不含大音频，声音走在线候选；想完全离线请另取 Release 附件 `sleep-companion-offline-full.zip`（含六个 mp3，约 32 MB）。所有平台均为免费公益发布。
+> 各平台菜单名称可能随版本调整，以实际界面为准。打包要求：**zip 根目录直接是 `SKILL.md`**（不是再套一层文件夹）；通用版 `dist/sleep-companion-skill.zip` 与市场版 `dist/sleep-companion-skill-workbuddy.zip` 均按此结构打包。两个市场包约 101 KB、不含大音频，声音走在线候选；想完全离线请另取 Release 附件 `sleep-companion-offline-full.zip`（含九个 mp3，约 51 MB）。所有平台均为免费公益发布。
 
 ## 不装 Skill 也能用（零依赖）
 

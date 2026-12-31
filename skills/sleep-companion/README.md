@@ -2,15 +2,27 @@
 
 [![在线试玩](https://img.shields.io/badge/在线试玩-GitHub%20Pages-42617d)](https://joge11791-web.github.io/sleep-companion/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-7f9fc4)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.2.2-42617d)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.3-42617d)](CHANGELOG.md)
 
 👉 **[立即在线试玩](https://joge11791-web.github.io/sleep-companion/)** · [English](README.en.md) · [安装指南](INSTALL.md) · [更新日志](CHANGELOG.md)
+
+**获取方式**
+- **安卓**：在 [v1.3.3-android Release](https://github.com/joge11791-web/sleep-companion/releases/tag/v1.3.3-android) 下载离线 APK，十个音频全部内置，无需联网、点开就播。
+- **iPhone**：用 Safari 打开[邀请页](https://joge11791-web.github.io/sleep-companion/invite/)，点「分享 → 添加到主屏幕」，即可像 App 一样从桌面点开。
 
 ![睡前陪伴](assets/sleep-companion-cover.png)
 
 点一下，听一集，然后它自己安静下来。
 
 一个面向 **18 岁及以上成年人** 的睡前放松陪伴 Skill + 网页播放器（AI 合成人声）。核心不是「会聊天的 AI」，而是**一个让你把手机放下、不用动脑的声音入口**。**全平台免费公益发布，不设付费墙、不加广告、不收集数据。**
+
+> **v1.3.3**：根地址 `https://joge11791-web.github.io/sleep-companion/` 直达试听页，试听页二维码、分享链接同步改为根短链（旧 `/invite/` 仍有效）；市场包补入 `invite/index.html` 并加预检断言，避免包内根页 404；安卓离线 APK 改由 GitHub Actions 自动构建发布。
+
+> **v1.3.2**：温暖系三集补混 AI 原创背景乐（《暖灯小屋》软钢琴暖 pad、《炉火边》钢琴+大提琴、《晚风还暖》木吉他指弹），垫在人声下方并随末段递减同步淡出；`teaser_lamp.mp3` 同步重剪。六个故事、九个正式音频均按同一验收口径重导，内容定版不新增剧集。
+
+> **v1.3.1**：首播加载提速。打开页面就静默预缓冲当前一集，点「开始今晚」时前 60 秒已在本地；`?story=lamp` 与邀请页试听片复用同一播放器/试听片自身的预加载，去掉重复探测请求；30 分钟长雨声延后到正片出声 60 秒后才预热，不与首播抢带宽；从 `file://` 打开 zip 直接走在线候选，省一次本地 404 往返。
+
+> **v1.3.0**：温暖系三集《暖灯小屋》《炉火边》《晚风还暖》全部接齐，共六集、九个正式音频，内容定版。首页按故事系列自动切换等待文案、雨声岔路、加载条配色与锁屏专辑；暖灯系不提雨、不显示雨声入口；九个 mp3 均带 ID3 AI 生成合成隐式标识。
 
 > **v1.2.2**：在线音频改为多源候选（国内镜像优先 → GitHub Pages 兜底），文字降级与年龄门禁口径收口（不承诺宿主做不到的定时推送、不额外增加确认轮次），六个 mp3 补 ID3 AI 生成合成隐式标识，市场版 SKILL 由单一源生成；另提供含全部音频的离线完整包。GitHub 仓库去掉不准确的 `offline-first` 标签。
 
@@ -49,9 +61,10 @@
 
 ### 1. 网页（首选，手机也能用）
 
-- 在线：<https://joge11791-web.github.io/sleep-companion/>
-- 试听邀请页（适合转给朋友，带海报与扫码入口）：<https://joge11791-web.github.io/sleep-companion/invite/>
-- 本地打开：直接打开 `web/index.html`，先读同级 `../audio/`；没有 mp3 时按 `ONLINE_BASES` 顺序改走在线候选（国内镜像配好后填第一行，GitHub Pages 兜底；状态区显示「正在准备今晚的声音……」），长雨声再退短雨声循环，都不可用才退为本地实时合成的轻雨声。想完全离线，用 Release 附件 `sleep-companion-offline-full.zip`（含六个 mp3，约 32 MB）或保留仓库 `audio/` 里的六个 mp3。
+- 在线（短链，直达试听页）：<https://joge11791-web.github.io/sleep-companion/>
+- 完整播放器（六集 / 换一集 / 纯雨声）：<https://joge11791-web.github.io/sleep-companion/web/index.html>
+- 原邀请页地址（旧海报二维码仍可用）：<https://joge11791-web.github.io/sleep-companion/invite/>
+- 本地打开：直接打开 `web/index.html`，先读同级 `../audio/`；没有 mp3 时按 `ONLINE_BASES` 顺序改走在线候选（国内镜像配好后填第一行，GitHub Pages 兜底；状态区显示「正在准备今晚的声音……」），长雨声再退短雨声循环，都不可用才退为本地实时合成的轻雨声。想完全离线，用 Release 附件 `sleep-companion-offline-full.zip`（含九个 mp3，约 46 MB）或保留仓库 `audio/` 里的九个 mp3。
 - 页面无账号、无 `localStorage`、无 `fetch`、不保存对话；除加载音频文件外不发起请求。
 
 ### 2. 安装为 Skill（多平台通用）
@@ -104,7 +117,7 @@ python scripts/agent.py --interactive   # 交互式走一遍今晚的陪伴
 │   ├── safety_check.py             # 白/灰/红线与禁用语检测
 │   ├── agent.py                    # 命令行智能体
 │   ├── verify_audio.py             # 音频客观验收（时长/码率/响度曲线/结尾静音）
-│   ├── tag_audio.py                # 给六个 mp3 写 ID3 AI 生成合成隐式标识
+│   ├── tag_audio.py                # 给九个 mp3 写 ID3 AI 生成合成隐式标识
 │   └── build_dist.py               # 打三个轻量分发 zip + 一个离线完整包
 ├── web/index.html                  # 一键播放器（GitHub Pages 可直接托管）
 ├── web/safety_rules.js             # 内部边界判定规则（仅程序引用，不向用户展示）
@@ -132,7 +145,7 @@ node tests/web_behavior_check.js web/index.html
 ## 数据与合规
 
 - 不采集性别、年龄、生日、身份信息；对话不落盘、不复用、不建档案。
-- 睡前语音/对话可能涉及敏感个人信息，对外提供服务前需单独同意、最小必要并显著标识 AI 生成内容；页面已显式标明「AI 合成人声」，六个 mp3 已写入 ID3 隐式标识（`scripts/tag_audio.py`）。
+- 睡前语音/对话可能涉及敏感个人信息，对外提供服务前需单独同意、最小必要并显著标识 AI 生成内容；页面已显式标明「AI 合成人声」，九个 mp3 已写入 ID3 隐式标识（`scripts/tag_audio.py`）。
 - 若未来改造为独立对外产品并引入拟人化陪伴要素，须按《人工智能拟人化互动服务管理暂行办法》补齐服务协议、年龄核验、AI 标识、便捷退出、投诉举报与上线前安全评估。
 - 音频素材须自合成或已授权；API Key 仅存环境变量，禁止提交仓库。
 - 本仓库内容与合规说明不构成法律意见；正式对外上线前请咨询专业律师并复核属地监管要求。

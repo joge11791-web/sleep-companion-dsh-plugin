@@ -13,6 +13,7 @@
 <meta property="og:description" content="一晚约 20 分钟的雨夜故事，点开就播，可以锁屏，播完自己停。">
 <meta property="og:image" content="https://joge11791-web.github.io/sleep-companion/assets/invite-poster.png">
 <meta property="og:url" content="https://joge11791-web.github.io/sleep-companion/web/index.html">
+<link rel="preconnect" href="https://joge11791-web.github.io">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-512.png">
@@ -46,6 +47,13 @@
   .play:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .play.playing { border-color: #3c5878; box-shadow: 0 0 46px rgba(86,124,170,.22), inset 0 1px 0 rgba(255,255,255,.06); }
   .status { margin-top: 22px; font-size: 12.5px; color: var(--muted); min-height: 22px; }
+  .loadbar { margin: 12px auto 0; width: min(240px, 72vw); height: 4px; border-radius: 99px;
+    background: #232b3a; overflow: hidden; }
+  .loadbar-fill { height: 100%; width: 0; border-radius: inherit;
+    background: linear-gradient(90deg, #6f8db4, #b9c9df); transition: width .25s ease; }
+  .loadbar.warm .loadbar-fill { background: linear-gradient(90deg, #b98d5a, #f0d7ae); }
+  .loadbar.indet .loadbar-fill { width: 38% !important; animation: loadslide 1.2s ease-in-out infinite; }
+  @keyframes loadslide { 0% { transform: translateX(-100%); } 100% { transform: translateX(320%); } }
   .tips { margin-top: 10px; font-size: 11px; color: #5f6878; line-height: 1.8; }
   .aux { display: flex; justify-content: center; gap: 22px; padding: 8px 0 14px; }
   .link {
@@ -88,6 +96,7 @@
     <div class="title" id="title">今晚 · 雨夜客栈</div>
     <button class="play" id="startBtn" type="button" aria-pressed="false">开始今晚</button>
     <div class="status" id="status" role="status" aria-live="polite">点一下就开始 · 可以锁屏 · 播完自己会停</div>
+    <div class="loadbar hidden" id="loadBar" aria-hidden="true"><div class="loadbar-fill" id="loadBarFill"></div></div>
     <div class="tips">点击开始即表示我已满 18 岁 · AI 合成人声<br>放松陪伴，非医疗建议；长期睡不好请就医</div>
     <div class="tips hidden" id="wechatTip">在微信里如果锁屏后停了，用系统浏览器打开会更稳。</div>
   </section>
@@ -108,11 +117,12 @@
 
   <div class="foot">
     声音约 20 分钟，播完自动停；不保存对话，不建档案。<br>
-    声音还没到时，会先下一场小雨陪着你。
+    <span id="waitNote">声音还没到时，会先下一场小雨陪着你。</span><br>
+    iPhone 建议用 Safari 打开，点「分享 → 添加到主屏幕」，像 App 一样从桌面点开。
   </div>
 </main>
 
-<audio id="player" preload="metadata" playsinline src="../audio/story_rain.mp3"></audio>
+<audio id="player" preload="metadata" playsinline></audio>
 <audio id="bed" preload="none" playsinline src="../audio/bed_rain_long.mp3"></audio>
 
 <script src="safety_rules.js"></script>
@@ -124,7 +134,10 @@
   var STORIES = [
     { id: "rain", title: "雨夜客栈", src: "../audio/story_rain.mp3" },
     { id: "ferry", title: "雨夜渡船", src: "../audio/story_ferry.mp3" },
-    { id: "shop", title: "雨夜书铺", src: "../audio/story_shop.mp3" }
+    { id: "shop", title: "雨夜书铺", src: "../audio/story_shop.mp3" },
+    { id: "lamp", title: "暖灯小屋", src: "../audio/story_lamp.mp3", warm: true },
+    { id: "hearth", title: "炉火边", src: "../audio/story_hearth.mp3", warm: true },
+    { id: "warmbreeze", title: "晚风还暖", src: "../audio/story_warmbreeze.mp3", warm: true }
   ];
   var BED = { title: "轻雨声", src: "../audio/bed_rain_long.mp3", loop: false };
   var BED_SHORT = { src: "../audio/bed_rain.mp3" };
@@ -163,11 +176,85 @@
   var Bed = $("bed");
 
   function story() { return STORIES[s.index] || STORIES[0]; }
+  function isWarm() { return !!(story().warm); }
+  // 等待提示与「只想听雨声」入口按故事系列走，暖灯系不承诺也不切到雨声
+  function syncStoryCopy() {
+    var warm = isWarm();
+    var note = $("waitNote");
+    if (note) note.textContent = warm ? "声音还没到时，留一盏灯陪你等一下。" : "声音还没到时，会先下一场小雨陪着你。";
+    var b = $("ambientBtn");
+    if (b && b.classList) b.classList.toggle("hidden", warm && !s.ambient);
+  }
   function setStatus(t) { $("status").textContent = t; }
+
+  // 加载进度条：点开始就亮，缓冲到可播就收起；首播需下载约 7MB，让人知道在加载而不是卡住
+  function showLoad(pct) {
+    var bar = $("loadBar"), fill = $("loadBarFill");
+    if (!bar || !fill) return;
+    bar.classList.remove("hidden");
+    if (bar.classList) bar.classList.toggle("warm", isWarm());
+    if (pct === null || !isFinite(pct)) {
+      bar.classList.add("indet");
+    } else {
+      bar.classList.remove("indet");
+      fill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    }
+  }
+  function hideLoad() {
+    var bar = $("loadBar");
+    if (bar) bar.classList.add("hidden");
+  }
+  function loadPct(a) {
+    try {
+      if (!a || !a.duration || !isFinite(a.duration) || !a.buffered || !a.buffered.length) return null;
+      var end = a.buffered.end(a.buffered.length - 1);
+      // 首播只须先攒够约 60 秒音频即可出声，用它当 100% 基准，不显示吓人的 2%
+      return Math.round(end / Math.min(60, a.duration) * 100);
+    } catch (e) { return null; }
+  }
+  function watchLoad(a) {
+    if (!a || !a.addEventListener) return;
+    a.addEventListener("progress", function () { if (s.state !== "idle") showLoad(loadPct(a)); });
+    a.addEventListener("waiting", function () { if (s.state !== "idle") showLoad(loadPct(a)); });
+    a.addEventListener("canplay", hideLoad);
+    a.addEventListener("playing", hideLoad);
+  }
 
   function setPlaybackState(v) {
     try { if (navigator.mediaSession) navigator.mediaSession.playbackState = v; } catch (e) {}
+    // 安卓离线 App 壳：播放时拉起前台服务保活，暂停/停止时撤掉；网页与浏览器下无此桥，静默跳过
+    try {
+      if (window.SleepBridge) {
+        if (v === "playing" && window.SleepBridge.start) {
+          window.SleepBridge.start($("title").textContent || "今晚的一集");
+        } else if (v !== "playing" && window.SleepBridge.stop) {
+          window.SleepBridge.stop();
+        }
+      }
+    } catch (e) {}
   }
+
+  // 邀请页带 ?story=lamp 时置顶《暖灯小屋》，直接复用主播放器预缓冲，不再多发一次探测请求；
+  // 不改默认第 1 集，音频不可用时回退默认集，绝不出现空链接
+  (function () {
+    var q = "";
+    try { q = new URLSearchParams(location.search).get("story") || ""; } catch (e) {}
+    if (q !== "lamp") return;
+    var found = -1;
+    for (var i = 0; i < STORIES.length; i++) if (STORIES[i].id === "lamp") { found = i; break; }
+    if (found < 0) return;
+    s.index = found;
+    syncStoryCopy();
+    $("title").textContent = "今晚 · " + story().title;
+    setStatus("点一下就开始 · 可以锁屏 · 播完自己会停");
+    Player.addEventListener("error", function () {
+      if (s.state !== "idle" || story().id !== "lamp") return;
+      s.index = 0;
+      syncStoryCopy();
+      ensureChain(Player, "player", story().src);
+      $("title").textContent = "今晚 · " + story().title;
+    });
+  })();
 
   // 只预热元数据：长雨声 10MB，不在听故事时顺手把整条拖下来
   function warmBed() {
@@ -196,9 +283,13 @@
   }
 
   // 一条音频的候选顺序：本地 ../audio/ → 在线候选逐个；故事/长雨声/短雨声都走这里
+  // 从 file:// 直接打开 zip 时没有本地音频，跳过本地 404 往返，直接走在线，少一次等待
   function srcChain(src) {
-    var list = [src];
+    var list = [];
     var bases = onlineBases();
+    var localOk = true;
+    try { if (location && location.protocol === "file:") localOk = false; } catch (e) {}
+    if (localOk) list.push(src);
     if (src.indexOf("../audio/") === 0) {
       for (var i = 0; i < bases.length; i++) list.push(bases[i] + src.slice("../audio/".length));
     }
@@ -238,6 +329,7 @@
     if (advanceChain(Bed, "bed")) {
       bedSwitching = true;
       setStatus("正在准备今晚的声音……");
+      showLoad(null);
       try {
         var p = Bed.play();
         if (p && typeof p.then === "function") {
@@ -308,6 +400,7 @@
 
   function markPlaying() {
     if (s.usingFallback) return;
+    hideLoad();
     s.state = "playing";
     setPlaybackState("playing");
     setPlayLabel(true);
@@ -428,7 +521,7 @@
         navigator.mediaSession.metadata = new MediaMetadata({
           title: s.ambient ? BED.title : story().title,
           artist: "睡前陪伴",
-          album: "雨夜系列"
+          album: isWarm() ? "温暖系列" : "雨夜系列"
         });
       }
       if (navigator.mediaSession.setActionHandler) {
@@ -451,6 +544,7 @@
     if (advanceChain(Player, "player")) {
       playerSwitching = true;
       setStatus("正在准备今晚的声音……");
+      showLoad(null);
       try {
         var p = Player.play();
         if (p && typeof p.then === "function") {
@@ -494,19 +588,23 @@
     s.state = "playing";
     try { Bed.pause(); } catch (e) {}
     Player.loop = false;
+    try { Player.preload = "auto"; } catch (e) {}
     ensureChain(Player, "player", story().src);
     try { Player.currentTime = 0; } catch (e) {}
     $("ambientBtn").disabled = false;
     $("ambientBtn").textContent = "只想听雨声";
     $("title").textContent = "今晚 · " + story().title;
     setPlayLabel(true);
-    setStatus("正在播放 · 可以锁屏 · 播完自己会停");
+    setStatus("正在准备今晚的声音……");
+    showLoad(null);
+    syncStoryCopy();
     setupMediaSession();
-    warmBed();
     resume();
   }
 
   function stopForIdle(label) {
+    hideLoad();
+    syncStoryCopy();
     s.state = "idle";
     s.ambient = false;
     s.usingFallback = false;
@@ -526,6 +624,7 @@
   }
 
   function stopForReferral() {
+    hideLoad();
     s.state = "stopped";
     s.usingFallback = false;
     s.ambient = false;
@@ -552,6 +651,7 @@
         Player.loop = false;
         $("ambientBtn").textContent = "只想听雨声";
         $("title").textContent = "今晚 · " + story().title;
+        syncStoryCopy();
         if (s.state === "ended") { startMain(); return; }
         resume();
         return;
@@ -566,8 +666,8 @@
       $("ambientBtn").textContent = "换回今晚的一集";
       $("title").textContent = "今晚 · " + BED.title;
       setStatus("今晚只下雨声 · 想停就点停止");
+      showLoad(null);
       setupMediaSession();
-      warmBed();
       playBed();
       return;
     }
@@ -581,8 +681,8 @@
       $("ambientBtn").textContent = "换回今晚的一集";
       $("title").textContent = "今晚 · " + BED.title;
       setStatus("今晚只下雨声 · 想停就点停止");
+      showLoad(null);
       setupMediaSession();
-      warmBed();
       playBed();
     } else {
       try { Bed.pause(); } catch (e) {}
@@ -591,6 +691,7 @@
       Player.loop = false;
       $("ambientBtn").textContent = "只想听雨声";
       $("title").textContent = "今晚 · " + story().title;
+      syncStoryCopy();
       setStatus("正在播放 · 可以锁屏 · 播完自己会停");
       setupMediaSession();
       resume();
@@ -601,6 +702,7 @@
   function switchStory() {
     if (STORIES.length < 2) return;
     s.index = (s.index + 1) % STORIES.length;
+    syncStoryCopy();
     startMain();
   }
 
@@ -653,6 +755,7 @@
     setPlaybackState("playing");
     setPlayLabel(true);
     setStatus("今晚只下雨声 · 想停就点停止");
+    showLoad(null);
     setupMediaSession();
     playBed();
   }
@@ -709,6 +812,10 @@
     if (s.state === "stopped") { try { Bed.pause(); } catch (e) {} return; }
     if (s.state === "paused" && s.ambient) markPlaying();
   });
+  // 正片出声 60 秒后才预热长雨声元数据，避免和首播抢带宽导致点开始后几秒静音
+  Player.addEventListener("timeupdate", function () {
+    try { if (Player.currentTime >= 60) warmBed(); } catch (e) {}
+  });
   Player.addEventListener("loadedmetadata", updatePosition);
   Player.addEventListener("timeupdate", updatePosition);
   Bed.addEventListener("loadedmetadata", updatePosition);
@@ -737,6 +844,13 @@
     if (/MicroMessenger/i.test(navigator.userAgent || "") && $("wechatTip")) $("wechatTip").classList.remove("hidden");
   } catch (e) {}
 
+  // 打开页面就静默预缓冲当前这一集，点「开始今晚」时前 60 秒已在本地，不必等首包；
+  // 只预缓冲这一集，长雨声仍按上面的延后策略，不抢带宽
+  try { Player.preload = "auto"; } catch (e) {}
+  ensureChain(Player, "player", story().src);
+  watchLoad(Player);
+  watchLoad(Bed);
+  syncStoryCopy();
   setPlayLabel(false);
   syncSwitchBtn();
 })();

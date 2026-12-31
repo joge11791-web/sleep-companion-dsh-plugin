@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17110c">
+<meta name="robots" content="noindex">
+<title>留一盏灯，慢慢暖下来 · 睡前陪伴</title>
+<meta name="description" content="20 分钟的温暖故事《暖灯小屋》，点开就播，可以锁屏，播完自己停。18 岁以上，免费试听。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="留一盏灯，慢慢暖下来 · 睡前陪伴">
+<meta property="og:description" content="第 4 集《暖灯小屋》：20 分钟，点开就播，可以锁屏，播完自己停。">
+<meta property="og:image" content="https://joge11791-web.github.io/sleep-companion/assets/invite-poster-lamp.png">
+<meta property="og:url" content="https://joge11791-web.github.io/sleep-companion/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://joge11791-web.github.io">
+<link rel="icon" href="../web/icon-512.png">
+<style>
+  :root {
+    --bg: #16100b; --panel: #241a13; --line: rgba(226, 184, 128, .18);
+    --text: #f3e7d3; --body: #dbc8b0; --muted: #aa937b;
+    --cream: #f8e7c8; --warm: #e6b877; --accent: #d9a86c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(78% 38% at 74% 2%, rgba(255, 198, 119, .16) 0%, rgba(255, 198, 119, 0) 62%),
+      radial-gradient(119% 58% at 50% 4%, #2a1d14 0%, #1c140e 46%, var(--bg) 100%);
+    color: var(--body);
+    font: 15px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 24px 20px 40px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  /* 极淡的暖光晕，只做氛围 */
+  body::before {
+    content: "";
+    position: fixed; inset: -10% -20%;
+    pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(28% 16% at 78% 14%, rgba(255, 206, 138, .09), rgba(255, 206, 138, 0) 70%),
+      radial-gradient(34% 18% at 18% 56%, rgba(255, 186, 116, .05), rgba(255, 186, 116, 0) 72%);
+  }
+  .wrap { position: relative; z-index: 1; width: 100%; max-width: 500px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+  .brand { color: var(--text); font-size: 13px; letter-spacing: .2em; }
+  .hero { padding: 38px 0 8px; }
+  .badge {
+    display: inline-block; font-size: 11.5px; letter-spacing: .22em; color: var(--warm);
+    border: 1px solid rgba(220, 201, 160, .32); border-radius: 999px;
+    padding: 4px 12px 4px 14px; margin-bottom: 20px;
+  }
+  h1 {
+    margin: 0 0 18px; color: var(--text); font-weight: 400;
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+    font-size: clamp(34px, 10.2vw, 46px); line-height: 1.28; letter-spacing: .05em;
+  }
+  h1 span { display: block; }
+  .lead { margin: 0 0 26px; color: var(--body); font-size: 15px; line-height: 1.85; }
+  .lead b { color: var(--text); font-weight: 400; }
+  .cta {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; min-height: 56px; border-radius: 999px;
+    background: linear-gradient(180deg, #f2e7cf 0%, #e4d4b2 100%);
+    color: #131a28; text-decoration: none; font-size: 16.5px; letter-spacing: .08em;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .55);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .cta:active { transform: scale(.985); }
+  .cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .hint { margin: 12px 2px 0; text-align: center; color: var(--muted); font-size: 12.5px; }
+  .teaser { display: flex; justify-content: center; margin-top: 12px; }
+  .teaser .ghost { font-size: 12.5px; padding: 8px 16px; }
+
+  .points { margin: 30px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .points li {
+    display: flex; gap: 14px; padding: 15px 2px; border-bottom: 1px solid var(--line);
+  }
+  .dot { flex: 0 0 auto; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: var(--warm); opacity: .85; }
+  .pt { color: var(--text); font-size: 14.5px; }
+  .pd { color: var(--muted); font-size: 12.5px; line-height: 1.7; margin-top: 2px; }
+
+  .poster {
+    margin: 34px 0 0; padding: 20px; border: 1px solid var(--line);
+    border-radius: 20px; background: linear-gradient(180deg, rgba(48, 34, 22, .72), rgba(28, 20, 14, .72));
+  }
+  .poster h2 {
+    margin: 0 0 4px; font-size: 14.5px; font-weight: 400; color: var(--text); letter-spacing: .06em;
+  }
+  .poster p { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; }
+  .poster img {
+    display: block; width: 100%; max-width: 330px; height: auto; margin: 0 auto 16px;
+    border-radius: 12px; box-shadow: 0 18px 44px rgba(0, 0, 0, .48);
+  }
+  .poster-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .ghost {
+    appearance: none; background: transparent; color: var(--body); border: 1px solid var(--line);
+    border-radius: 999px; padding: 9px 18px; font: inherit; font-size: 13px; cursor: pointer;
+    text-decoration: none; line-height: 1.4;
+  }
+  .ghost:hover { border-color: rgba(160, 180, 214, .38); color: var(--text); }
+  .ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  footer { margin-top: 30px; text-align: center; color: #94806c; font-size: 11.5px; line-height: 1.9; }
+  footer a { color: #ac957c; text-decoration: none; border-bottom: 1px dotted #5b4632; }
+  .ready-note { margin: 10px 2px 0; text-align: center; color: var(--warm); font-size: 12px; }
+  @media (prefers-reduced-motion: reduce) { .cta { transition: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="brand">睡前陪伴</div>
+    <div>仅限 18 岁以上</div>
+  </header>
+
+  <section class="hero">
+    <div class="badge">今晚一集 · 免费试听</div>
+    <h1>留一盏灯，<span>慢慢暖下来</span></h1>
+    <p class="lead">
+      第 4 集<b>《暖灯小屋》</b>：一盏没关的黄灯，一杯温茶，晒过太阳的棉布，一段放慢到 <b>20 分钟</b> 的声音。<br>
+      点开就播，中间不用做任何选择，也不用回复。
+    </p>
+    <a class="cta" id="startLink" href="../web/index.html?story=lamp">开始试听 · 约 20 分钟</a>
+    <div class="teaser">
+      <button class="ghost" id="teaserBtn" type="button" aria-pressed="false">先听 40 秒</button>
+    </div>
+    <div class="ready-note hidden" id="readyNote" role="status" aria-live="polite"></div>
+    <div class="hint">建议戴耳机，音量放小一点；听到一半睡着也没关系。<br>另有《雨夜客栈》《雨夜渡船》《雨夜书铺》，在播放器里点「换一集」就能听。</div>
+  </section>
+
+  <ul class="points">
+    <li>
+      <span class="dot"></span>
+      <div>
+        <div class="pt">一键开始</div>
+        <div class="pd">点一下就开始，剩下的交给它，不用挑、不用选。</div>
+      </div>
+    </li>
+    <li>
+      <span class="dot"></span>
+      <div>
+        <div class="pt">可以锁屏</div>
+        <div class="pd">熄屏后声音继续，播完自己停；被电话打断，点一下就能接上。</div>
+      </div>
+    </li>
+    <li>
+      <span class="dot"></span>
+      <div>
+        <div class="pt">不用注册</div>
+        <div class="pd">不建档案，不保存你说的话；只放声音，不问你是谁。</div>
+      </div>
+    </li>
+    <li>
+      <span class="dot"></span>
+      <div>
+        <div class="pt">暖一点，慢一点</div>
+        <div class="pd">一盏黄灯、一杯温茶，声音放得很轻，不用你回应。</div>
+      </div>
+    </li>
+  </ul>
+
+  <section class="poster">
+    <h2>邀请海报</h2>
+    <p>长按保存图片，发到朋友圈或转给朋友；也可以直接扫码进入这一页。</p>
+    <img src="../assets/invite-poster-lamp.png" width="1080" height="1440" alt="邀请海报：留一盏灯，慢慢暖下来。第 4 集《暖灯小屋》，20 分钟温暖故事，扫码试听。">
+    <div class="poster-actions">
+      <button class="ghost" id="copyBtn" type="button">复制试听链接</button>
+      <a class="ghost" href="../assets/invite-poster-lamp.png" target="_blank" rel="noopener">查看海报大图</a>
+    </div>
+  </section>
+
+  <footer>
+    18 岁以上 · 免费试听 · AI 合成人声 · 放松陪伴，非医疗建议；长期睡不好请就医<br>
+    在微信里如果锁屏后停了，用系统浏览器打开会更稳。<br>
+    iPhone 建议用 Safari 打开，点「分享 → 添加到主屏幕」，像 App 一样从桌面点开。<br>
+    <a href="https://github.com/joge11791-web/sleep-companion" target="_blank" rel="noopener">开源仓库</a>
+  </footer>
+</main>
+
+<audio id="teaser" preload="auto" playsinline src="../audio/teaser_lamp.mp3"></audio>
+
+<script>
+(function () {
+  "use strict";
+  var btn = document.getElementById("copyBtn");
+  if (!btn) return;
+  var url = "https://joge11791-web.github.io/sleep-companion/";
+  var timer = null;
+
+  function done(ok) {
+    btn.textContent = ok ? "链接已复制" : "长按地址栏复制";
+    clearTimeout(timer);
+    timer = setTimeout(function () { btn.textContent = "复制试听链接"; }, 2200);
+  }
+
+  function fallback() {
+    try {
+      var t = document.createElement("textarea");
+      t.value = url;
+      t.setAttribute("readonly", "");
+      t.style.position = "fixed";
+      t.style.top = "-1000px";
+      t.style.opacity = "0";
+      document.body.appendChild(t);
+      t.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(t);
+      done(!!ok);
+    } catch (e) {
+      done(false);
+    }
+  }
+
+  btn.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var btn = document.getElementById("teaserBtn");
+  var audio = document.getElementById("teaser");
+  if (!btn || !audio) return;
+
+  // 在线试听片候选：优先《暖灯小屋》，成片未上线时回退雨夜试听片
+  // 国内镜像配好后取消注释并填到第一行，GitHub Pages 作兜底
+  var ONLINE_SRCS = [
+    // "https://your-mirror.example.com/sleep-companion/audio/teaser_lamp.mp3",
+    "https://joge11791-web.github.io/sleep-companion/audio/teaser_lamp.mp3",
+    "https://joge11791-web.github.io/sleep-companion/audio/teaser_rain.mp3"
+  ];
+  var LOCAL_SRCS = ["../audio/teaser_lamp.mp3", "../audio/teaser_rain.mp3"];
+  var label = "先听 40 秒";
+  var idx = -1;
+  var chain = [];
+
+  // 本地两条各自配对在线同名候选；已在 GitHub Pages 同源时跳过重复在线项
+  for (var i = 0; i < LOCAL_SRCS.length; i++) {
+    var name = LOCAL_SRCS[i].split("/").pop();
+    chain.push(LOCAL_SRCS[i]);
+    for (var j = 0; j < ONLINE_SRCS.length; j++) {
+      if (ONLINE_SRCS[j].slice(-name.length) !== name) continue;
+      try {
+        if (typeof location !== "undefined" && location && location.origin &&
+            typeof URL !== "undefined" && new URL(ONLINE_SRCS[j]).origin === location.origin) continue;
+      } catch (e) {}
+      chain.push(ONLINE_SRCS[j]);
+    }
+  }
+  idx = 0;
+
+  function isWarm() { return (audio.currentSrc || audio.src || "").indexOf("lamp") !== -1; }
+  function sync() {
+    btn.textContent = audio.paused ? label : "暂停试听";
+    btn.setAttribute("aria-pressed", audio.paused ? "false" : "true");
+    var note = document.getElementById("readyNote");
+    if (note && !note.classList.contains("hidden")) {
+      note.textContent = isWarm()
+        ? "今晚是《暖灯小屋》"
+        : "《暖灯小屋》声音正在收尾，今晚先听雨夜版；上线后这一页会自动切回暖灯。";
+    }
+  }
+
+  // 候选链逐条下移；全部不可用时保持安静，不弹错
+  function advance(autoPlay) {
+    if (idx + 1 >= chain.length) return false;
+    idx += 1;
+    try {
+      audio.src = chain[idx];
+      if (audio.load) audio.load();
+      if (autoPlay) {
+        var p = audio.play();
+        if (p && typeof p.then === "function") p.then(sync, function () { advance(false); sync(); });
+      }
+    } catch (e) { return advance(autoPlay); }
+    return true;
+  }
+
+  btn.addEventListener("click", function () {
+    if (audio.paused) {
+      try {
+        var p = audio.play();
+        if (p && typeof p.then === "function") {
+          p.then(sync, function () { if (advance(true)) return; sync(); });
+        } else sync();
+      } catch (e) { if (!advance(true)) sync(); }
+    } else {
+      audio.pause();
+      sync();
+    }
+  });
+  audio.addEventListener("play", sync);
+  audio.addEventListener("pause", sync);
+  audio.addEventListener("ended", function () {
+    try { audio.currentTime = 0; } catch (e) {}
+    sync();
+  });
+
+  // 复用试听片自身的预加载结果决定 CTA，不另发探测请求；
+  // 同时让「先听 40 秒」点下即响，不必等首包
+  var note = document.getElementById("readyNote");
+  var startLink = document.getElementById("startLink");
+  function showReady(warm) {
+    if (startLink) startLink.href = warm ? "../web/index.html?story=lamp" : "../web/index.html";
+    if (note) {
+      note.textContent = warm
+        ? "今晚是《暖灯小屋》"
+        : "《暖灯小屋》声音正在收尾，今晚先听雨夜版；上线后这一页会自动切回暖灯。";
+      note.classList.remove("hidden");
+    }
+  }
+  audio.addEventListener("loadedmetadata", function () { showReady(isWarm()); sync(); });
+  audio.addEventListener("error", function () {
+    if (!advance(false)) showReady(false);
+    sync();
+  });
+})();
+</script>
+</body>
+</html>
