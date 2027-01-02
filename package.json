@@ -1,6 +1,6 @@
 {
   "name": "sleep-companion-dsh-plugin",
-  "version": "1.3.3",
+  "version": "1.3.14",
   "description": "DeepSeek Harness bundle that registers the sleep-companion bedtime relaxation skill for adults 18+; free public welfare, no ads, no data collection.",
   "type": "module",
   "main": "lib/index.js",

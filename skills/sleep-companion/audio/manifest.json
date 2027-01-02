@@ -1,5 +1,5 @@
 {
-  "version": "1.3.3",
+  "version": "1.3.14",
   "stories": [
     {
       "id": "rain",
@@ -42,6 +42,15 @@
       "file": "story_warmbreeze.mp3",
       "dur": 1180,
       "note": "第 6 集（温暖系）；同一副嗓音、原创木吉他+空气感暖 pad 背景乐 + 低通晚风暖底噪，19:39.5 收尾，沿用同一套降速与淡出曲线"
+    },
+    {
+      "id": "en_rain_window",
+      "title": "Rain on the Window",
+      "file": "story_en_rain_window.mp3",
+      "dur": 1200,
+      "lang": "en",
+      "bg": "rain",
+      "note": "第 7 集（英文首集）；AI 合成人声，第二人称雨夜场景漫游，无对白、无冲突、无悬念，20:00.2 收尾，沿用同一套降速与淡出曲线；完整离线包内置，轻量尝鲜版不含"
     }
   ],
   "ambient": {

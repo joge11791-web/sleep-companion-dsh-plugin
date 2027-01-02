@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "updated": "2027-01-01",
+  "note": "增量语音包清单：英文首集《Rain on the Window》自 v1.3.14 起已内置为第 7 集（audio/manifest.json 与页面 STORIES），随完整离线包发出；本清单现留空，供以后新增故事联网增量追加，不必重打 APK。",
+  "stories": []
+}

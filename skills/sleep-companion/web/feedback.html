@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f14">
+<title>说说你今晚的感受 · 睡前陪伴</title>
+<style>
+  :root { --bg: #0d0f14; --line: #242b38; --text: #cfd6e2; --muted: #7d8798; --accent: #8aa7c8; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(118% 70% at 50% 0%, #141a25 0%, var(--bg) 62%);
+    color: var(--text); font: 15px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 22px 18px 40px;
+  }
+  .wrap { width: 100%; max-width: 440px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-size: 12px; }
+  .brand { letter-spacing: .18em; color: var(--text); font-size: 13px; }
+  h1 { font-size: 23px; font-weight: 400; letter-spacing: .08em; margin: 36px 0 8px; color: #e8f0fa; }
+  .lead { color: var(--muted); font-size: 13.5px; margin: 0 0 24px; }
+  .tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+  .tab {
+    flex: 1; padding: 10px 8px; border: 1px solid var(--line); border-radius: 10px;
+    background: rgba(21,25,34,.72); color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer;
+  }
+  .tab[aria-pressed="true"] { border-color: #496784; color: #e8f0fa; background: #1b2839; }
+  textarea {
+    display: block; width: 100%; min-height: 132px; resize: vertical;
+    background: rgba(17,21,29,.8); border: 1px solid var(--line); border-radius: 12px;
+    color: var(--text); font: inherit; font-size: 14px; line-height: 1.7; padding: 13px 14px;
+  }
+  textarea::placeholder { color: #5b6474; }
+  textarea:focus { outline: none; border-color: #496784; }
+  .btn {
+    display: block; width: 100%; margin-top: 14px; text-align: center; text-decoration: none;
+    border: 1px solid #3c5878; border-radius: 14px; padding: 14px 12px; cursor: pointer;
+    background: radial-gradient(circle at 50% 30%, #223044 0%, #172131 65%, #121a26 100%);
+    color: #e8f0fa; font: inherit; font-size: 15.5px; letter-spacing: .06em;
+    box-shadow: 0 12px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .btn:active { transform: scale(.99); }
+  .btn.ghost {
+    border-color: var(--line); background: rgba(21,25,34,.72); box-shadow: none;
+    font-size: 14px; padding: 12px; color: #c4d1e2;
+  }
+  .tip { min-height: 1.75em; margin: 10px 2px 0; color: var(--accent); font-size: 12.5px; }
+  .sec { margin: 28px 0 0; }
+  .sec h2 { font-size: 14px; font-weight: 400; letter-spacing: .1em; color: var(--text); margin: 0 0 10px; }
+  .sec p { color: var(--muted); font-size: 12.5px; margin: 0 0 12px; }
+  .links { display: flex; justify-content: center; gap: 22px; margin: 28px 0 18px; }
+  .link { color: var(--muted); font-size: 13px; text-decoration: none; border-bottom: 1px dotted #3a4354; padding-bottom: 2px; }
+  .foot { color: #5b6474; font-size: 11px; line-height: 1.85; text-align: center; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header><span class="brand">睡前陪伴</span><span>仅限 18 岁以上</span></header>
+
+  <h1>说说你今晚的感受</h1>
+  <p class="lead">不用登录，也不保存。写两句复制走，发到哪儿都行。</p>
+
+  <div class="tabs">
+    <button class="tab" id="tabFeel" type="button" aria-pressed="true">聊聊今晚</button>
+    <button class="tab" id="tabBug" type="button" aria-pressed="false">遇到问题</button>
+  </div>
+
+  <textarea id="msg" placeholder="比如：今晚听的是《暖灯小屋》，听着挺安静的……"></textarea>
+  <button class="btn" id="copyBtn" type="button">复制我写的话</button>
+  <div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+  <section class="sec">
+    <h2>也可以直接交给 GitHub</h2>
+    <p>那边需要登录 GitHub 账号；微信里若提示打不开，点右上角「···」选在浏览器打开。</p>
+    <a class="btn ghost" id="issueLink" href="https://github.com/joge11791-web/sleep-companion/issues/new?template=story-wish.md">去 GitHub 写一条</a>
+  </section>
+
+  <div class="links">
+    <a class="link" href="index.html">回到今晚一集</a>
+    <a class="link" href="https://joge11791-web.github.io/sleep-companion/download/">下载安卓 App</a>
+  </div>
+
+  <div class="foot">
+    这里不保存对话，不建档案，也不上传你写的内容。<br>
+    18 岁以上 · 放松陪伴，非医疗建议 · 长期睡不好请就医。
+  </div>
+</main>
+
+<script>
+(function () {
+  var feel = document.getElementById("tabFeel");
+  var bug = document.getElementById("tabBug");
+  var msg = document.getElementById("msg");
+  var copyBtn = document.getElementById("copyBtn");
+  var tip = document.getElementById("tip");
+  var issueLink = document.getElementById("issueLink");
+  var mode = "feel";
+
+  function setMode(next) {
+    mode = next;
+    var isBug = mode === "bug";
+    feel.setAttribute("aria-pressed", isBug ? "false" : "true");
+    bug.setAttribute("aria-pressed", isBug ? "true" : "false");
+    msg.placeholder = isBug
+      ? "比如：播放到一半停了，手机型号是……"
+      : "比如：今晚听的是《暖灯小屋》，听着挺安静的……";
+    issueLink.href = isBug
+      ? "https://github.com/joge11791-web/sleep-companion/issues/new?template=bug.md"
+      : "https://github.com/joge11791-web/sleep-companion/issues/new?template=story-wish.md";
+  }
+  feel.addEventListener("click", function () { setMode("feel"); });
+  bug.addEventListener("click", function () { setMode("bug"); });
+
+  function fallbackCopy(text) {
+    msg.value = text;
+    msg.focus();
+    msg.select();
+    msg.setSelectionRange(0, text.length);
+    try { return document.execCommand("copy"); } catch (e) { return false; }
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var body = msg.value.trim();
+    if (!body) { tip.textContent = "先写两句再复制吧"; msg.focus(); return; }
+    var text = "【睡前陪伴 · " + (mode === "bug" ? "遇到问题" : "聊聊今晚") + "】\n" + body;
+    function done(ok) {
+      tip.textContent = ok ? "复制好了，粘贴到微信或 GitHub 发给我就行" : "复制没成功，请长按文本框全选复制";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  });
+})();
+</script>
+</body>
+</html>

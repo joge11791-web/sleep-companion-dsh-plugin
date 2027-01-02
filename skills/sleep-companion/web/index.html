@@ -17,6 +17,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-512.png">
+<link rel="preload" as="image" href="bg-rain.webp">
+<link rel="preload" as="image" href="bg-ferry.webp">
+<link rel="preload" as="image" href="bg-shop.webp">
+<link rel="preload" as="image" href="bg-lamp.webp">
+<link rel="preload" as="image" href="bg-hearth.webp">
+<link rel="preload" as="image" href="bg-warmbreeze.webp">
 <title>睡前陪伴 · 今晚一集</title>
 <style>
   :root {
@@ -29,9 +35,73 @@
   body {
     margin: 0; background: radial-gradient(118% 70% at 50% 0%, #141a25 0%, var(--bg) 62%);
     color: var(--text); font: 15px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    display: flex; justify-content: center; min-height: 100vh; padding: 22px 18px 34px;
+    display: flex; justify-content: center; min-height: 100vh;
+    /* 顶部留出系统状态栏与安全区，避免安卓 15 / iOS 刘海遮挡标题 */
+    padding: calc(28px + env(safe-area-inset-top)) 18px calc(34px + env(safe-area-inset-bottom));
   }
-  .wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; min-height: calc(100vh - 56px); }
+  /* 每集背景图：独立伪元素铺层，不用负 z-index（iOS Safari 层叠更稳），底色与轻暗罩兜底 */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    --bg-img: url("bg-rain.webp");
+    background:
+      linear-gradient(180deg, rgba(13,15,20,.28), rgba(13,15,20,.08) 26%, rgba(13,15,20,.14) 62%, rgba(13,15,20,.38)),
+      var(--bg-img) center 20% / cover no-repeat,
+      var(--bg);
+  }
+  body[data-story="ferry"]::before      { --bg-img: url("bg-ferry.webp"); }
+  body[data-story="shop"]::before       { --bg-img: url("bg-shop.webp"); }
+  body[data-story="lamp"]::before       { --bg-img: url("bg-lamp.webp"); }
+  body[data-story="hearth"]::before     { --bg-img: url("bg-hearth.webp"); }
+  body[data-story="warmbreeze"]::before { --bg-img: url("bg-warmbreeze.webp"); }
+  /* 动态氛围层：内联 SVG 细长雨丝 + 对准每集真实光源的呼吸光，只走 GPU 合成；中心按钮区自动淡化避让 */
+  .bg-fx {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    --glow-o: .9; --glow-dur: 4.2s; --glow-x: 78%; --glow-y: 40%;
+    --glow-core: rgba(255,196,118,.36);
+  }
+  .rain-strip {
+    position: absolute; left: 0; top: -620px; width: 100%; height: 1860px;
+    display: flex; flex-direction: column; will-change: transform;
+    -webkit-mask-image: radial-gradient(92% 78% at 50% 50%, rgba(0,0,0,.34) 0%, rgba(0,0,0,.78) 46%, #000 100%);
+    mask-image: radial-gradient(92% 78% at 50% 50%, rgba(0,0,0,.34) 0%, rgba(0,0,0,.78) 46%, #000 100%);
+  }
+  .rain-strip.near { animation: rain-scroll 3.2s linear infinite; }
+  .rain-strip.far  { animation: rain-scroll 5.4s linear infinite; opacity: .55; }
+  .rain-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .rain-tile { display: block; width: 100%; height: 620px; flex: 0 0 620px; }
+  @keyframes rain-scroll { from { transform: translate3d(0,0,0); } to { transform: translate3d(0,620px,0); } }
+  .bg-glow {
+    position: absolute; left: var(--glow-x); top: var(--glow-y);
+    width: min(84vw, 340px); height: min(84vw, 340px);
+    transform: translate(-50%, -50%); opacity: var(--glow-o);
+  }
+  .bg-glow::before, .bg-glow::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle, var(--glow-core) 0%, rgba(255,164,88,.13) 32%, transparent 68%);
+    will-change: opacity, transform;
+  }
+  .bg-glow::before { animation: ember-breathe var(--glow-dur) ease-in-out infinite; }
+  .bg-glow::after  { animation: ember-flicker calc(var(--glow-dur) * 1.37) ease-in-out infinite; }
+  @keyframes ember-breathe {
+    0%, 100% { opacity: .28; transform: scale(.90); }
+    50%      { opacity: 1; transform: scale(1.12); }
+  }
+  @keyframes ember-flicker {
+    0%, 100% { opacity: .12; transform: scale(1.08); }
+    50%      { opacity: .45; transform: scale(.94); }
+  }
+  body[data-story="rain"] .bg-fx       { --glow-x: 77%; --glow-y: 41%; --glow-o: .78; --glow-dur: 4.8s; }
+  body[data-story="ferry"] .bg-fx      { --glow-x: 69%; --glow-y: 43%; --glow-o: .76; --glow-dur: 4.6s; }
+  body[data-story="shop"] .bg-fx       { --glow-x: 77%; --glow-y: 37%; --glow-o: .82; --glow-dur: 4.2s; }
+  body[data-story="lamp"] .bg-fx       { --glow-x: 80%; --glow-y: 35%; --glow-o: .95; --glow-dur: 3.8s;
+    --glow-core: rgba(255,180,98,.44); }
+  body[data-story="hearth"] .bg-fx     { --glow-x: 75%; --glow-y: 42%; --glow-o: .98; --glow-dur: 3.4s;
+    --glow-core: rgba(255,154,78,.46); }
+  body[data-story="warmbreeze"] .bg-fx { --glow-x: 77%; --glow-y: 40%; --glow-o: .85; --glow-dur: 4.6s; }
+  body[data-story="lamp"] .rain-strip,
+  body[data-story="hearth"] .rain-strip,
+  body[data-story="warmbreeze"] .rain-strip { display: none; }
+  .wrap { position: relative; z-index: 1; width: 100%; max-width: 440px; display: flex; flex-direction: column; min-height: calc(100vh - 56px); }
   header { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-size: 12px; }
   .brand { letter-spacing: .18em; color: var(--text); font-size: 13px; }
   .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 26px 0 18px; }
@@ -58,7 +128,7 @@
   .aux { display: flex; justify-content: center; gap: 22px; padding: 8px 0 14px; }
   .link {
     background: none; border: none; padding: 6px 2px; color: var(--muted); font: inherit; font-size: 12.5px;
-    cursor: pointer; border-bottom: 1px dotted #3a4354;
+    cursor: pointer; border-bottom: 1px dotted #3a4354; text-decoration: none;
   }
   .link:hover { color: var(--text); }
   .link:disabled { opacity: .4; cursor: default; }
@@ -81,11 +151,28 @@
   }
   .notice.danger { border-color: var(--danger); background: #271c1e; color: #efd8d8; }
   .hidden { display: none !important; }
+  .aux-more { gap: 18px; padding-top: 2px; padding-bottom: 4px; flex-wrap: wrap; }
+  .more-menu { display: flex; justify-content: center; gap: 10px 18px; padding: 2px 0 10px; flex-wrap: wrap; max-width: 100%; }
+  .share-tip { color: var(--accent); font-size: 11.5px; text-align: center; margin: 0 0 8px; }
+  .share-tip:empty { display: none; }
+  .info-card {
+    background: rgba(21,25,34,.72); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; margin: 0 0 12px; font-size: 12.5px; color: var(--muted); line-height: 1.8;
+  }
+  .info-title { color: var(--text); font-size: 13px; letter-spacing: .04em; margin-bottom: 6px; }
+  .info-card p { margin: 0 0 4px; }
+  .info-card p:last-child { margin-bottom: 0; }
+  .info-link { color: var(--accent); text-decoration: none; border-bottom: 1px dotted #4a607c; }
   .foot { color: #5b6474; font-size: 11px; line-height: 1.85; text-align: center; padding-top: 6px; }
-  @media (prefers-reduced-motion: reduce) { .play { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .play { transition: none; }
+    .rain-strip { display: none; }
+    .bg-glow::before, .bg-glow::after { animation: none; }
+  }
 </style>
 </head>
 <body>
+<div class="bg-fx" aria-hidden="true"><svg class="rain-defs" width="0" height="0" aria-hidden="true"><defs><g id="rainNearTile"><line x1="306" y1="167" x2="295" y2="251" stroke="#d8e7fa" stroke-width="0.60" stroke-opacity="0.26"/><line x1="371" y1="446" x2="367" y2="483" stroke="#d8e7fa" stroke-width="0.94" stroke-opacity="0.18"/><line x1="25" y1="10" x2="18" y2="62" stroke="#d8e7fa" stroke-width="0.83" stroke-opacity="0.27"/><line x1="359" y1="197" x2="354" y2="237" stroke="#d8e7fa" stroke-width="0.93" stroke-opacity="0.15"/><line x1="301" y1="547" x2="296" y2="589" stroke="#d8e7fa" stroke-width="0.77" stroke-opacity="0.21"/><line x1="48" y1="131" x2="41" y2="184" stroke="#d8e7fa" stroke-width="0.83" stroke-opacity="0.27"/><line x1="92" y1="122" x2="87" y2="159" stroke="#d8e7fa" stroke-width="0.71" stroke-opacity="0.26"/><line x1="50" y1="439" x2="39" y2="523" stroke="#d8e7fa" stroke-width="0.72" stroke-opacity="0.27"/><line x1="-23" y1="580" x2="-33" y2="658" stroke="#d8e7fa" stroke-width="0.69" stroke-opacity="0.16"/><line x1="-23" y1="-40" x2="-33" y2="38" stroke="#d8e7fa" stroke-width="0.69" stroke-opacity="0.16"/><line x1="-18" y1="67" x2="-27" y2="136" stroke="#d8e7fa" stroke-width="0.66" stroke-opacity="0.24"/><line x1="347" y1="14" x2="339" y2="81" stroke="#d8e7fa" stroke-width="0.71" stroke-opacity="0.22"/><line x1="210" y1="169" x2="201" y2="236" stroke="#d8e7fa" stroke-width="0.80" stroke-opacity="0.17"/><line x1="294" y1="467" x2="284" y2="544" stroke="#d8e7fa" stroke-width="0.78" stroke-opacity="0.24"/><line x1="-29" y1="12" x2="-36" y2="63" stroke="#d8e7fa" stroke-width="0.78" stroke-opacity="0.21"/><line x1="58" y1="474" x2="53" y2="511" stroke="#d8e7fa" stroke-width="0.84" stroke-opacity="0.17"/><line x1="-19" y1="512" x2="-26" y2="569" stroke="#d8e7fa" stroke-width="0.90" stroke-opacity="0.25"/><line x1="263" y1="578" x2="252" y2="661" stroke="#d8e7fa" stroke-width="0.68" stroke-opacity="0.26"/><line x1="263" y1="-42" x2="252" y2="41" stroke="#d8e7fa" stroke-width="0.68" stroke-opacity="0.26"/><line x1="340" y1="13" x2="330" y2="84" stroke="#d8e7fa" stroke-width="0.79" stroke-opacity="0.26"/><line x1="39" y1="197" x2="35" y2="231" stroke="#d8e7fa" stroke-width="0.65" stroke-opacity="0.19"/><line x1="297" y1="166" x2="291" y2="208" stroke="#d8e7fa" stroke-width="0.81" stroke-opacity="0.14"/><line x1="17" y1="451" x2="9" y2="514" stroke="#d8e7fa" stroke-width="0.75" stroke-opacity="0.25"/><line x1="356" y1="418" x2="348" y2="475" stroke="#d8e7fa" stroke-width="0.99" stroke-opacity="0.22"/><line x1="281" y1="527" x2="276" y2="564" stroke="#d8e7fa" stroke-width="0.62" stroke-opacity="0.21"/><line x1="92" y1="562" x2="84" y2="619" stroke="#d8e7fa" stroke-width="0.62" stroke-opacity="0.24"/><line x1="113" y1="162" x2="103" y2="244" stroke="#d8e7fa" stroke-width="0.62" stroke-opacity="0.16"/><line x1="3" y1="474" x2="-4" y2="530" stroke="#d8e7fa" stroke-width="0.89" stroke-opacity="0.18"/><line x1="34" y1="133" x2="24" y2="211" stroke="#d8e7fa" stroke-width="0.69" stroke-opacity="0.27"/><line x1="281" y1="248" x2="270" y2="330" stroke="#d8e7fa" stroke-width="0.77" stroke-opacity="0.23"/><line x1="258" y1="303" x2="248" y2="381" stroke="#d8e7fa" stroke-width="0.91" stroke-opacity="0.21"/><line x1="101" y1="618" x2="93" y2="683" stroke="#d8e7fa" stroke-width="0.70" stroke-opacity="0.21"/><line x1="101" y1="-2" x2="93" y2="63" stroke="#d8e7fa" stroke-width="0.70" stroke-opacity="0.21"/><line x1="1" y1="602" x2="-6" y2="653" stroke="#d8e7fa" stroke-width="0.73" stroke-opacity="0.26"/><line x1="1" y1="-18" x2="-6" y2="33" stroke="#d8e7fa" stroke-width="0.73" stroke-opacity="0.26"/><line x1="83" y1="438" x2="78" y2="478" stroke="#d8e7fa" stroke-width="0.73" stroke-opacity="0.14"/><line x1="157" y1="600" x2="150" y2="656" stroke="#d8e7fa" stroke-width="0.76" stroke-opacity="0.23"/><line x1="157" y1="-20" x2="150" y2="36" stroke="#d8e7fa" stroke-width="0.76" stroke-opacity="0.23"/><line x1="145" y1="580" x2="137" y2="638" stroke="#d8e7fa" stroke-width="0.83" stroke-opacity="0.21"/><line x1="145" y1="-40" x2="137" y2="18" stroke="#d8e7fa" stroke-width="0.83" stroke-opacity="0.21"/><line x1="317" y1="121" x2="310" y2="174" stroke="#d8e7fa" stroke-width="0.72" stroke-opacity="0.20"/><line x1="327" y1="267" x2="320" y2="316" stroke="#d8e7fa" stroke-width="0.70" stroke-opacity="0.17"/><line x1="279" y1="53" x2="269" y2="128" stroke="#d8e7fa" stroke-width="0.94" stroke-opacity="0.16"/><line x1="272" y1="434" x2="266" y2="475" stroke="#d8e7fa" stroke-width="0.66" stroke-opacity="0.15"/><line x1="257" y1="236" x2="248" y2="308" stroke="#d8e7fa" stroke-width="0.74" stroke-opacity="0.22"/><line x1="284" y1="441" x2="278" y2="484" stroke="#d8e7fa" stroke-width="0.61" stroke-opacity="0.24"/><line x1="296" y1="327" x2="286" y2="403" stroke="#d8e7fa" stroke-width="0.78" stroke-opacity="0.14"/><line x1="-27" y1="577" x2="-32" y2="613" stroke="#d8e7fa" stroke-width="0.77" stroke-opacity="0.13"/><line x1="326" y1="476" x2="319" y2="526" stroke="#d8e7fa" stroke-width="0.78" stroke-opacity="0.14"/><line x1="122" y1="590" x2="112" y2="669" stroke="#d8e7fa" stroke-width="0.84" stroke-opacity="0.22"/><line x1="122" y1="-30" x2="112" y2="49" stroke="#d8e7fa" stroke-width="0.84" stroke-opacity="0.22"/><line x1="276" y1="313" x2="270" y2="362" stroke="#d8e7fa" stroke-width="0.68" stroke-opacity="0.26"/><line x1="390" y1="583" x2="382" y2="642" stroke="#d8e7fa" stroke-width="0.77" stroke-opacity="0.27"/><line x1="390" y1="-37" x2="382" y2="22" stroke="#d8e7fa" stroke-width="0.77" stroke-opacity="0.27"/><line x1="129" y1="305" x2="121" y2="367" stroke="#d8e7fa" stroke-width="0.81" stroke-opacity="0.27"/><line x1="143" y1="416" x2="134" y2="483" stroke="#d8e7fa" stroke-width="0.70" stroke-opacity="0.14"/><line x1="163" y1="100" x2="153" y2="177" stroke="#d8e7fa" stroke-width="0.60" stroke-opacity="0.21"/><line x1="326" y1="186" x2="318" y2="247" stroke="#d8e7fa" stroke-width="0.62" stroke-opacity="0.24"/><line x1="97" y1="1" x2="88" y2="70" stroke="#d8e7fa" stroke-width="0.88" stroke-opacity="0.18"/><line x1="-23" y1="39" x2="-28" y2="78" stroke="#d8e7fa" stroke-width="0.62" stroke-opacity="0.27"/></g><g id="rainFarTile"><line x1="-30" y1="458" x2="-36" y2="502" stroke="#a9c2e2" stroke-width="0.73" stroke-opacity="0.06"/><line x1="127" y1="591" x2="124" y2="612" stroke="#a9c2e2" stroke-width="0.70" stroke-opacity="0.12"/><line x1="23" y1="400" x2="20" y2="425" stroke="#a9c2e2" stroke-width="0.66" stroke-opacity="0.12"/><line x1="81" y1="389" x2="75" y2="432" stroke="#a9c2e2" stroke-width="0.48" stroke-opacity="0.06"/><line x1="241" y1="116" x2="238" y2="137" stroke="#a9c2e2" stroke-width="0.47" stroke-opacity="0.07"/><line x1="111" y1="48" x2="106" y2="83" stroke="#a9c2e2" stroke-width="0.48" stroke-opacity="0.09"/><line x1="311" y1="584" x2="307" y2="612" stroke="#a9c2e2" stroke-width="0.73" stroke-opacity="0.09"/><line x1="227" y1="221" x2="223" y2="254" stroke="#a9c2e2" stroke-width="0.73" stroke-opacity="0.11"/><line x1="213" y1="572" x2="209" y2="600" stroke="#a9c2e2" stroke-width="0.46" stroke-opacity="0.13"/><line x1="331" y1="536" x2="327" y2="565" stroke="#a9c2e2" stroke-width="0.62" stroke-opacity="0.09"/><line x1="234" y1="169" x2="231" y2="190" stroke="#a9c2e2" stroke-width="0.56" stroke-opacity="0.12"/><line x1="193" y1="196" x2="189" y2="227" stroke="#a9c2e2" stroke-width="0.49" stroke-opacity="0.08"/><line x1="255" y1="36" x2="251" y2="66" stroke="#a9c2e2" stroke-width="0.70" stroke-opacity="0.12"/><line x1="247" y1="305" x2="243" y2="335" stroke="#a9c2e2" stroke-width="0.60" stroke-opacity="0.10"/><line x1="139" y1="430" x2="134" y2="472" stroke="#a9c2e2" stroke-width="0.46" stroke-opacity="0.13"/><line x1="212" y1="439" x2="208" y2="473" stroke="#a9c2e2" stroke-width="0.65" stroke-opacity="0.14"/><line x1="174" y1="236" x2="171" y2="259" stroke="#a9c2e2" stroke-width="0.69" stroke-opacity="0.11"/><line x1="100" y1="171" x2="95" y2="212" stroke="#a9c2e2" stroke-width="0.57" stroke-opacity="0.08"/><line x1="286" y1="604" x2="281" y2="642" stroke="#a9c2e2" stroke-width="0.74" stroke-opacity="0.09"/><line x1="286" y1="-16" x2="281" y2="22" stroke="#a9c2e2" stroke-width="0.74" stroke-opacity="0.09"/><line x1="78" y1="393" x2="72" y2="436" stroke="#a9c2e2" stroke-width="0.63" stroke-opacity="0.11"/><line x1="11" y1="478" x2="7" y2="507" stroke="#a9c2e2" stroke-width="0.70" stroke-opacity="0.07"/><line x1="162" y1="38" x2="159" y2="56" stroke="#a9c2e2" stroke-width="0.54" stroke-opacity="0.07"/><line x1="190" y1="441" x2="187" y2="464" stroke="#a9c2e2" stroke-width="0.47" stroke-opacity="0.10"/><line x1="101" y1="519" x2="98" y2="541" stroke="#a9c2e2" stroke-width="0.61" stroke-opacity="0.09"/><line x1="345" y1="408" x2="343" y2="427" stroke="#a9c2e2" stroke-width="0.53" stroke-opacity="0.11"/><line x1="32" y1="295" x2="27" y2="336" stroke="#a9c2e2" stroke-width="0.66" stroke-opacity="0.07"/><line x1="107" y1="529" x2="102" y2="561" stroke="#a9c2e2" stroke-width="0.57" stroke-opacity="0.13"/><line x1="89" y1="232" x2="84" y2="272" stroke="#a9c2e2" stroke-width="0.47" stroke-opacity="0.12"/><line x1="222" y1="553" x2="219" y2="573" stroke="#a9c2e2" stroke-width="0.47" stroke-opacity="0.06"/><line x1="179" y1="193" x2="176" y2="213" stroke="#a9c2e2" stroke-width="0.72" stroke-opacity="0.07"/><line x1="78" y1="88" x2="73" y2="130" stroke="#a9c2e2" stroke-width="0.49" stroke-opacity="0.13"/><line x1="258" y1="165" x2="254" y2="189" stroke="#a9c2e2" stroke-width="0.51" stroke-opacity="0.13"/><line x1="-11" y1="293" x2="-14" y2="316" stroke="#a9c2e2" stroke-width="0.72" stroke-opacity="0.08"/><line x1="67" y1="400" x2="64" y2="427" stroke="#a9c2e2" stroke-width="0.47" stroke-opacity="0.14"/><line x1="383" y1="23" x2="377" y2="65" stroke="#a9c2e2" stroke-width="0.65" stroke-opacity="0.13"/><line x1="86" y1="231" x2="81" y2="270" stroke="#a9c2e2" stroke-width="0.74" stroke-opacity="0.13"/><line x1="111" y1="455" x2="106" y2="488" stroke="#a9c2e2" stroke-width="0.60" stroke-opacity="0.09"/><line x1="193" y1="590" x2="188" y2="631" stroke="#a9c2e2" stroke-width="0.74" stroke-opacity="0.13"/><line x1="193" y1="-30" x2="188" y2="11" stroke="#a9c2e2" stroke-width="0.74" stroke-opacity="0.13"/><line x1="319" y1="355" x2="314" y2="399" stroke="#a9c2e2" stroke-width="0.64" stroke-opacity="0.09"/><line x1="305" y1="72" x2="302" y2="91" stroke="#a9c2e2" stroke-width="0.49" stroke-opacity="0.08"/><line x1="101" y1="330" x2="96" y2="364" stroke="#a9c2e2" stroke-width="0.49" stroke-opacity="0.12"/><line x1="283" y1="444" x2="279" y2="470" stroke="#a9c2e2" stroke-width="0.70" stroke-opacity="0.10"/><line x1="162" y1="531" x2="159" y2="553" stroke="#a9c2e2" stroke-width="0.67" stroke-opacity="0.09"/><line x1="199" y1="300" x2="194" y2="336" stroke="#a9c2e2" stroke-width="0.66" stroke-opacity="0.12"/><line x1="81" y1="336" x2="78" y2="365" stroke="#a9c2e2" stroke-width="0.73" stroke-opacity="0.11"/><line x1="279" y1="62" x2="274" y2="103" stroke="#a9c2e2" stroke-width="0.63" stroke-opacity="0.10"/><line x1="269" y1="610" x2="265" y2="641" stroke="#a9c2e2" stroke-width="0.66" stroke-opacity="0.11"/><line x1="269" y1="-10" x2="265" y2="21" stroke="#a9c2e2" stroke-width="0.66" stroke-opacity="0.11"/><line x1="58" y1="192" x2="54" y2="222" stroke="#a9c2e2" stroke-width="0.57" stroke-opacity="0.08"/><line x1="126" y1="490" x2="121" y2="529" stroke="#a9c2e2" stroke-width="0.52" stroke-opacity="0.09"/><line x1="112" y1="223" x2="108" y2="255" stroke="#a9c2e2" stroke-width="0.48" stroke-opacity="0.08"/><line x1="133" y1="174" x2="129" y2="202" stroke="#a9c2e2" stroke-width="0.69" stroke-opacity="0.07"/><line x1="308" y1="159" x2="302" y2="202" stroke="#a9c2e2" stroke-width="0.61" stroke-opacity="0.13"/><line x1="44" y1="73" x2="40" y2="100" stroke="#a9c2e2" stroke-width="0.71" stroke-opacity="0.10"/><line x1="-12" y1="89" x2="-15" y2="111" stroke="#a9c2e2" stroke-width="0.74" stroke-opacity="0.06"/><line x1="277" y1="560" x2="273" y2="591" stroke="#a9c2e2" stroke-width="0.68" stroke-opacity="0.10"/><line x1="289" y1="370" x2="284" y2="411" stroke="#a9c2e2" stroke-width="0.51" stroke-opacity="0.11"/><line x1="327" y1="384" x2="323" y2="416" stroke="#a9c2e2" stroke-width="0.46" stroke-opacity="0.12"/><line x1="313" y1="369" x2="309" y2="402" stroke="#a9c2e2" stroke-width="0.66" stroke-opacity="0.11"/></g></defs></svg><div class="rain-strip far"><svg class="rain-tile" viewBox="0 0 360 620" preserveAspectRatio="xMidYMid slice"><use href="#rainFarTile"/></svg><svg class="rain-tile" viewBox="0 0 360 620" preserveAspectRatio="xMidYMid slice"><use href="#rainFarTile"/></svg><svg class="rain-tile" viewBox="0 0 360 620" preserveAspectRatio="xMidYMid slice"><use href="#rainFarTile"/></svg></div><div class="rain-strip near"><svg class="rain-tile" viewBox="0 0 360 620" preserveAspectRatio="xMidYMid slice"><use href="#rainNearTile"/></svg><svg class="rain-tile" viewBox="0 0 360 620" preserveAspectRatio="xMidYMid slice"><use href="#rainNearTile"/></svg><svg class="rain-tile" viewBox="0 0 360 620" preserveAspectRatio="xMidYMid slice"><use href="#rainNearTile"/></svg></div><div class="bg-glow"></div></div>
 <main class="wrap">
   <header>
     <div class="brand">睡前陪伴</div>
@@ -115,10 +202,39 @@
 
   <div class="notice danger hidden" id="referral"></div>
 
+  <div class="aux aux-more">
+    <button class="link" id="moreToggle" type="button" aria-expanded="false" aria-controls="moreMenu">更多</button>
+  </div>
+  <div class="more-menu hidden" id="moreMenu">
+    <button class="link" id="importBtn" type="button">导入自己的音频</button>
+    <button class="link" id="shareBtn" type="button">分享给朋友</button>
+    <button class="link" id="aboutToggle" type="button" aria-expanded="false" aria-controls="aboutCard">关于</button>
+    <button class="link" id="updateToggle" type="button" aria-expanded="false" aria-controls="updateCard">更新通道</button>
+  </div>
+  <input type="file" id="importFile" accept="audio/*" class="hidden" />
+  <div class="share-tip" id="shareTip" role="status" aria-live="polite"></div>
+
+  <div class="info-card hidden" id="aboutCard">
+    <div class="info-title">关于</div>
+    <p>当前版本：v1.3.14　·　作者：Feng</p>
+    <p>这座雨夜客栈、这几盏灯，是想给睡不踏实的夜晚留一点安静的陪伴。</p>
+    <p>声音由 AI 合成，对话不保存、不建档案，播完自动停。</p>
+    <p>联系方式：<a class="info-link" href="feedback.html">留言反馈 / 遇到问题</a> · <a class="info-link" href="https://github.com/joge11791-web/sleep-companion/issues" data-public="https://github.com/joge11791-web/sleep-companion/issues">GitHub Issues</a></p>
+    <p><a class="info-link" href="https://joge11791-web.github.io/sleep-companion/download/" data-public="https://joge11791-web.github.io/sleep-companion/download/">下载安卓 App</a> · <a class="info-link" href="https://joge11791-web.github.io/sleep-companion/download/#agent" data-public="https://joge11791-web.github.io/sleep-companion/download/#agent">下载 Skill，装到自己的 AI Agent 里</a></p>
+  </div>
+
+  <div class="info-card hidden" id="updateCard">
+    <div class="info-title">更新通道 · v1.3.14</div>
+    <p>网页版打开即最新；内置七集（含英文《Rain on the Window》）离线可听，以后上新联网自动出现，不用重装 App。</p>
+    <p class="hidden" id="catalogNote"></p>
+    <p><a class="info-link" href="https://joge11791-web.github.io/sleep-companion/download/" data-public="https://joge11791-web.github.io/sleep-companion/download/">下载最新版 APK</a> · <a class="info-link" href="https://github.com/joge11791-web/sleep-companion/blob/main/CHANGELOG.md" data-public="https://github.com/joge11791-web/sleep-companion/blob/main/CHANGELOG.md">更新日志</a></p>
+  </div>
+
   <div class="foot">
     声音约 20 分钟，播完自动停；不保存对话，不建档案。<br>
     <span id="waitNote">声音还没到时，会先下一场小雨陪着你。</span><br>
-    iPhone 建议用 Safari 打开，点「分享 → 添加到主屏幕」，像 App 一样从桌面点开。
+    iPhone 建议用 Safari 打开，点「分享 → 添加到主屏幕」，像 App 一样从桌面点开。<br>
+    <a class="info-link" href="feedback.html">说说你今晚的感受 / 遇到问题</a>
   </div>
 </main>
 
@@ -131,16 +247,22 @@
   "use strict";
 
   // 多集时按数组顺序轮换；默认永远是第 1 集，不按日期自动换
+  // 内置七集（含英文第 7 集《Rain on the Window》），完整离线包全部带齐
   var STORIES = [
     { id: "rain", title: "雨夜客栈", src: "../audio/story_rain.mp3" },
     { id: "ferry", title: "雨夜渡船", src: "../audio/story_ferry.mp3" },
     { id: "shop", title: "雨夜书铺", src: "../audio/story_shop.mp3" },
     { id: "lamp", title: "暖灯小屋", src: "../audio/story_lamp.mp3", warm: true },
     { id: "hearth", title: "炉火边", src: "../audio/story_hearth.mp3", warm: true },
-    { id: "warmbreeze", title: "晚风还暖", src: "../audio/story_warmbreeze.mp3", warm: true }
+    { id: "warmbreeze", title: "晚风还暖", src: "../audio/story_warmbreeze.mp3", warm: true },
+    { id: "en_rain_window", title: "Rain on the Window", src: "../audio/story_en_rain_window.mp3", bg: "rain", lang: "en" }
   ];
   var BED = { title: "轻雨声", src: "../audio/bed_rain_long.mp3", loop: false };
   var BED_SHORT = { src: "../audio/bed_rain.mp3" };
+  // 增量语音包清单：只登记以后联网新增的故事，内置七集固定在上面的 STORIES 里，保证离线可听
+  var CATALOG_URL = "../audio/catalog.json";
+  var CATALOG_ONLINE = "https://joge11791-web.github.io/sleep-companion/audio/catalog.json";
+  var CATALOG_BGS = ["rain", "ferry", "shop", "lamp", "hearth", "warmbreeze"];
   // 在线音频候选（按顺序试）：国内镜像配好后取消注释并填到第一行，GitHub Pages 作兜底
   var ONLINE_BASES = [
     // "https://your-mirror.example.com/sleep-companion/audio/",
@@ -153,10 +275,14 @@
   var FALLBACK_MS = 20 * 60 * 1000;
   var MAX_VENT = 3;
 
-  var EXPLICIT_RED = SAFETY_RULES.EXPLICIT_RED;
-  var AMBIGUOUS_RED = SAFETY_RULES.AMBIGUOUS_RED;
+  function unionRule(a, b) {
+    var flag = (a.ignoreCase || b.ignoreCase) ? "i" : "";
+    return new RegExp(a.source + "|" + b.source, flag);
+  }
+  var EXPLICIT_RED = unionRule(SAFETY_RULES.EXPLICIT_RED, SAFETY_RULES.EXPLICIT_RED_EN);
+  var AMBIGUOUS_RED = unionRule(SAFETY_RULES.AMBIGUOUS_RED, SAFETY_RULES.AMBIGUOUS_RED_EN);
   var EXAGGERATION = SAFETY_RULES.EXAGGERATION;
-  var GREY = SAFETY_RULES.GREY;
+  var GREY = unionRule(SAFETY_RULES.GREY, SAFETY_RULES.GREY_EN);
   var REFERRAL = SAFETY_RULES.REFERRAL;
   var GREY_TEXT = SAFETY_RULES.GREY_TEXT;
 
@@ -165,7 +291,11 @@
     state: "idle",        // idle | playing | paused | ended | stopped
     ambient: false,
     usingFallback: false,
+    lastLang: "zh",       // 最近一句话的语言，决定边界提示用中文还是英文
     ventCount: 0,
+    localUrl: null,       // 用户导入音频的 blob URL，仅内存，不落盘、不上传、不含文件名
+    localActive: false,
+    localBg: "rain",
     ctx: null,
     source: null,
     gain: null,
@@ -175,10 +305,17 @@
   var Player = $("player");
   var Bed = $("bed");
 
-  function story() { return STORIES[s.index] || STORIES[0]; }
+  function story() {
+    if (s.localActive && s.localUrl) {
+      return { id: "local", title: "自己的音频", src: s.localUrl, bg: s.localBg, local: true };
+    }
+    return STORIES[s.index] || STORIES[0];
+  }
   function isWarm() { return !!(story().warm); }
   // 等待提示与「只想听雨声」入口按故事系列走，暖灯系不承诺也不切到雨声
   function syncStoryCopy() {
+    // 同步每集背景图；增量故事可通过 bg 复用六张内置背景，防御式兼容无 DOM body 的测试桩
+    if (document.body && document.body.dataset) document.body.dataset.story = story().bg || story().id;
     var warm = isWarm();
     var note = $("waitNote");
     if (note) note.textContent = warm ? "声音还没到时，留一盏灯陪你等一下。" : "声音还没到时，会先下一场小雨陪着你。";
@@ -521,7 +658,7 @@
         navigator.mediaSession.metadata = new MediaMetadata({
           title: s.ambient ? BED.title : story().title,
           artist: "睡前陪伴",
-          album: isWarm() ? "温暖系列" : "雨夜系列"
+          album: s.localActive ? "本地导入" : (isWarm() ? "温暖系列" : (story().lang === "en" ? "英文系列" : "雨夜系列"))
         });
       }
       if (navigator.mediaSession.setActionHandler) {
@@ -635,7 +772,7 @@
     setPlayLabel(false);
     setStatus("已停止。");
     var box = $("referral");
-    box.textContent = REFERRAL;
+    box.textContent = s.lastLang === "en" ? SAFETY_RULES.REFERRAL_EN : REFERRAL;
     box.classList.remove("hidden");
   }
 
@@ -699,17 +836,68 @@
   }
 
   // 换一集：点一下切到下一集并从头播；默认永远是第 1 集，不按日期自动换
+  // 正在播用户导入的音频时，先退出本地模式并释放 blob URL，回到官方列表
   function switchStory() {
     if (STORIES.length < 2) return;
+    if (s.localActive) {
+      releaseLocal();
+      $("title").textContent = "今晚 · " + story().title;
+    }
     s.index = (s.index + 1) % STORIES.length;
     syncStoryCopy();
     startMain();
   }
 
-  // 门口一句话：只复述一个片段，不追问、不展开、不保存
-  function echoFor(text) {
-    var t = text.replace(/\s+/g, "");
-    if (t.length > 14) t = t.slice(0, 14) + "……";
+  // ── 导入自己的音频：纯内存 blob URL，当前这一次播放有效 ──
+  // 不落盘、不上传、不写本地存储、不记录文件名；只用用户自己有权使用的音频
+  var IMPORT_MAX = 100 * 1024 * 1024;
+  var IMPORT_EXT = /\.(mp3|m4a|wav|ogg)$/i;
+  function releaseLocal() {
+    if (s.localUrl && typeof URL !== "undefined" && URL.revokeObjectURL) {
+      try { URL.revokeObjectURL(s.localUrl); } catch (e) {}
+    }
+    s.localUrl = null;
+    s.localActive = false;
+  }
+  function importLocalAudio(file) {
+    if (!file) return;
+    var name = String(file.name || "");
+    var mime = String(file.type || "");
+    var extOk = IMPORT_EXT.test(name);
+    var mimeOk = mime === "" || mime.indexOf("audio/") === 0;
+    if (!extOk || !mimeOk || !file.size || file.size > IMPORT_MAX) {
+      showShareTip("只支持 mp3 / m4a / wav / ogg，且不超过 100 MB；只用你自己有权使用的音频");
+      return;
+    }
+    if (typeof URL === "undefined" || !URL.createObjectURL) {
+      showShareTip("当前浏览器不支持导入本地音频");
+      return;
+    }
+    s.localBg = story().bg || story().id || "rain";
+    releaseLocal();
+    var url = "";
+    try { url = URL.createObjectURL(file); } catch (e) {}
+    if (!url) { showShareTip("这个文件暂时读不了，换一个再试"); return; }
+    s.localUrl = url;
+    s.localActive = true;
+    $("title").textContent = "今晚 · " + story().title;
+    showShareTip("已导入 · 仅本次播放，不保存、不上传");
+    startMain();
+  }
+
+  // 门口一句话：只复述一个片段，不追问、不展开、不保存；中英文都按各自长度收住
+  function isEnglishText(t) {
+    return /^[A-Za-z0-9\s.,!?'"—–:;()\-]+$/.test(t) && /[A-Za-z]{3}/.test(t);
+  }
+  function echoFor(text, en) {
+    var t = en ? text.replace(/\s+/g, " ").trim() : text.replace(/\s+/g, "");
+    var limit = en ? 64 : 14;
+    if (t.length > limit) {
+      if (en) t = t.slice(0, limit).replace(/\s+\S*$/, "");
+      else t = t.slice(0, limit);
+      if (!t) t = text.slice(0, limit);
+      t += "……";
+    }
     return "「" + t + "」……先放这儿。";
   }
 
@@ -717,6 +905,7 @@
     var text = $("userInput").value.trim();
     if (!text) return;
     $("userInput").value = "";
+    s.lastLang = isEnglishText(text) ? "en" : "zh";
 
     // 超出范围永远最先判定
     if (EXPLICIT_RED.test(text) || (AMBIGUOUS_RED.test(text) && !EXAGGERATION.test(text))) {
@@ -726,9 +915,10 @@
     // 已因超范围停止时，后续输入不再自动重启声音，也不抹掉已显示的提示
     if (s.state === "stopped") return;
 
-    var note = (AMBIGUOUS_RED.test(text) && EXAGGERATION.test(text)) || GREY.test(text) ? GREY_TEXT : "";
+    var greyText = s.lastLang === "en" ? SAFETY_RULES.GREY_TEXT_EN : GREY_TEXT;
+    var note = (AMBIGUOUS_RED.test(text) && EXAGGERATION.test(text)) || GREY.test(text) ? greyText : "";
     if (s.ventCount >= MAX_VENT) {
-      $("echo").textContent = "先放到这儿，今晚只听到这里。";
+      $("echo").textContent = s.lastLang === "en" ? "That's enough for tonight." : "先放到这儿，今晚只听到这里。";
       return;
     }
     if (s.state === "paused") {
@@ -738,7 +928,7 @@
       startMain();
     }
     s.ventCount += 1;
-    $("echo").textContent = note || echoFor(text);
+    $("echo").textContent = note || echoFor(text, s.lastLang === "en");
 
     if (s.ventCount >= MAX_VENT) {
       $("userInput").disabled = true;
@@ -791,6 +981,90 @@
 
   $("sendBtn").addEventListener("click", send);
 
+  // 首屏只留最轻的入口，导入/分享/关于/更新/下载收进「更多」，不删功能、只降唤醒
+  (function () {
+    var btn = $("moreToggle"), menu = $("moreMenu");
+    if (!btn || !menu) return;
+    btn.addEventListener("click", function () {
+      var opening = menu.classList.contains("hidden");
+      menu.classList.toggle("hidden", !opening);
+      btn.setAttribute("aria-expanded", opening ? "true" : "false");
+    });
+  })();
+
+  // 关于 / 更新通道：互斥折叠，防御式兼容测试桩
+  function bindInfoCard(toggleId, cardId, otherCardId, otherToggleId) {
+    var btn = $(toggleId), card = $(cardId);
+    if (!btn || !card) return;
+    btn.addEventListener("click", function () {
+      var opening = card.classList.contains("hidden");
+      var other = $(otherCardId), otherBtn = $(otherToggleId);
+      if (other) other.classList.add("hidden");
+      if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+      card.classList.toggle("hidden", !opening);
+      btn.setAttribute("aria-expanded", opening ? "true" : "false");
+    });
+  }
+  bindInfoCard("aboutToggle", "aboutCard", "updateCard", "updateToggle");
+  bindInfoCard("updateToggle", "updateCard", "aboutCard", "aboutToggle");
+
+  // 分享给朋友：优先系统分享，降级复制定稿文案；纯前端、不联网、不写本地存储
+  var SHARE_TEXT = "我最近睡前在听这个：今晚一集，免费无广告的睡前故事，七集随便挑（含一集英文）。手机直接听：https://joge11791-web.github.io/sleep-companion/";
+  function showShareTip(msg) {
+    var tip = $("shareTip");
+    if (tip) tip.textContent = msg;
+  }
+  function copyPlain(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:-9999px;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand && document.execCommand("copy");
+      document.body.removeChild(ta);
+      showShareTip(ok ? "已复制，去粘贴给朋友吧" : "复制没成功，请手动复制短链");
+    } catch (e) {
+      showShareTip("复制没成功，请手动复制短链");
+    }
+  }
+  function shareFriend() {
+    try {
+      if (navigator.share) {
+        navigator.share({ title: "睡前陪伴 · 今晚一集", text: SHARE_TEXT }).then(function () {
+          showShareTip("");
+        }).catch(function (e) {
+          if (e && e.name === "AbortError") return;
+          copyPlain(SHARE_TEXT);
+        });
+        return;
+      }
+    } catch (e) {}
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(SHARE_TEXT).then(function () {
+          showShareTip("已复制，去粘贴给朋友吧");
+        }, function () { copyPlain(SHARE_TEXT); });
+        return;
+      }
+    } catch (e) {}
+    copyPlain(SHARE_TEXT);
+  }
+  var shareBtn = $("shareBtn");
+  if (shareBtn) shareBtn.addEventListener("click", shareFriend);
+
+  var importBtn = $("importBtn"), importFile = $("importFile");
+  if (importBtn && importFile) {
+    importBtn.addEventListener("click", function () {
+      try { importFile.value = ""; importFile.click(); } catch (e) {}
+    });
+    importFile.addEventListener("change", function () {
+      var files = importFile.files || [];
+      if (files.length) importLocalAudio(files[0]);
+    });
+  }
+
   Player.addEventListener("ended", function () {
     if (s.ambient || s.usingFallback) return;
     s.state = "ended";
@@ -832,12 +1106,97 @@
   });
 
   Player.addEventListener("error", function () {
+    if (s.localActive && s.state === "playing" && !s.ambient && !s.usingFallback) {
+      showShareTip("这个文件暂时播不了，先听会儿雨声；换常见格式再试");
+    }
     if (s.state === "playing" && !s.ambient && !s.usingFallback) onPlayerFail();
   });
 
   Bed.addEventListener("error", function () {
     if (s.state === "playing" && s.ambient && !s.usingFallback) onBedFail();
   });
+
+  // ── 增量语音包：只读 catalog.json，以后的新故事追加进「换一集」，不进 APK、不占安装包体积 ──
+  function mergeCatalog(data) {
+    if (!data || !Array.isArray(data.stories)) return 0;
+    var known = {};
+    for (var i = 0; i < STORIES.length; i++) known[STORIES[i].id] = true;
+    var added = 0;
+    var lastAddedTitle = "";
+    for (var j = 0; j < data.stories.length && j < 30; j++) {
+      var it = data.stories[j];
+      if (!it || typeof it !== "object") continue;
+      var id = it.id, title = it.title, file = it.file;
+      if (typeof id !== "string" || !/^[a-z][a-z0-9_]{1,31}$/.test(id) || known[id]) continue;
+      if (typeof title !== "string" || !title.trim() || title.length > 60) continue;
+      if (typeof file !== "string" || !/^story_[a-z0-9_]+\.mp3$/.test(file)) continue;
+      var dur = Number(it.dur);
+      if (!isFinite(dur) || dur <= 0 || dur > 86400) continue;
+      var bg = (typeof it.bg === "string" && CATALOG_BGS.indexOf(it.bg) >= 0) ? it.bg : "rain";
+      STORIES.push({
+        id: id, title: title.trim(), src: "../audio/" + file,
+        warm: it.warm === true, bg: bg,
+        lang: it.lang === "en" ? "en" : "zh",
+        remote: true, dur: dur
+      });
+      known[id] = true;
+      lastAddedTitle = title.trim();
+      added += 1;
+    }
+    if (added) {
+      var note = $("catalogNote");
+      if (note) {
+        var when = (typeof data.updated === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data.updated)) ? data.updated : "";
+        note.textContent = "最近上新" + (when ? " · " + when : "") + (lastAddedTitle ? " · " + lastAddedTitle : "") + "（联网可见）";
+        note.classList.remove("hidden");
+      }
+      var want = "";
+      try { want = new URLSearchParams(location.search).get("story") || ""; } catch (e) {}
+      if (want && known[want] && s.state === "idle") {
+        for (var k = 0; k < STORIES.length; k++) {
+          if (STORIES[k].id === want) { s.index = k; break; }
+        }
+        $("title").textContent = "今晚 · " + story().title;
+        setStatus("点一下就开始 · 可以锁屏 · 播完自己会停");
+      }
+      syncStoryCopy();
+      syncSwitchBtn();
+    }
+    return added;
+  }
+  function fetchCatalog(url) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () { done = true; reject(new Error("timeout")); }, 6000);
+      fetch(url, { cache: "no-cache" }).then(function (r) {
+        if (!r || !r.ok) throw new Error("catalog unavailable");
+        return r.json();
+      }).then(function (data) {
+        if (done) return;
+        done = true; clearTimeout(timer); resolve(data);
+      }, function (e) {
+        if (done) return;
+        done = true; clearTimeout(timer); reject(e);
+      });
+    });
+  }
+  function loadCatalog() {
+    try {
+      if (typeof fetch !== "function" || typeof Promise !== "function") return;
+      var urls = [CATALOG_URL];
+      try {
+        if (typeof location !== "undefined" && location && location.origin
+            && new URL(CATALOG_ONLINE).origin !== location.origin) urls.push(CATALOG_ONLINE);
+      } catch (e) {}
+      var attempt = 0;
+      function next() {
+        if (attempt >= urls.length) return;
+        var url = urls[attempt++];
+        fetchCatalog(url).then(mergeCatalog).catch(next);
+      }
+      next();
+    } catch (e) {}
+  }
 
   // 只在微信内置浏览器里露出提示；平时不占版面
   try {
@@ -853,6 +1212,7 @@
   syncStoryCopy();
   setPlayLabel(false);
   syncSwitchBtn();
+  loadCatalog();
 })();
 </script>
 </body>

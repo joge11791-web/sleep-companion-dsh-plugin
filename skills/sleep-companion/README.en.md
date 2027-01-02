@@ -1,20 +1,44 @@
 # Sleep Companion · One Episode Tonight (sleep-companion)
 
 [![Try it live](https://img.shields.io/badge/try%20live-GitHub%20Pages-42617d)](https://joge11791-web.github.io/sleep-companion/)
+[![Download Android APK](https://img.shields.io/badge/download%20APK-same--origin-2e7d5b)](https://joge11791-web.github.io/sleep-companion/download/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-7f9fc4)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.3.3-42617d)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.14-42617d)](CHANGELOG.md)
 
-👉 **[Try it live](https://joge11791-web.github.io/sleep-companion/)** · [简体中文](README.md) · [Install guide](INSTALL.md) · [Changelog](CHANGELOG.md)
+👉 **[Try it live](https://joge11791-web.github.io/sleep-companion/)** · **[Download Android APK](https://joge11791-web.github.io/sleep-companion/download/)** · [简体中文](README.md) · [Install guide](INSTALL.md) · [Changelog](CHANGELOG.md)
 
 **Get it**
-- **Android**: download the offline APK from the [v1.3.3-android release](https://github.com/joge11791-web/sleep-companion/releases/tag/v1.3.3-android). All ten audio files are bundled; no network needed.
+- **Android**: pick the full offline APK (seven episodes including the English *Rain on the Window* plus the 30-minute rain bed — eleven official audio files bundled, no network needed; see the download page for actual size) or the lite APK (~14 MB, first episode and fallback rain bundled; the rest stream online with **no caching and no add-on offline pack** — install the full build for offline listening) on the [download page](https://joge11791-web.github.io/sleep-companion/download/); also available from the [v1.3.14-android release](https://github.com/joge11791-web/sleep-companion/releases/tag/v1.3.14-android).
 - **iPhone**: open the [invite page](https://joge11791-web.github.io/sleep-companion/invite/) in Safari, then tap "Share → Add to Home Screen" to launch it like an app.
 
 ![Sleep Companion](assets/sleep-companion-cover.png)
+![Rainy night screen](assets/screenshot-rain.png)
+![Warm lamp screen](assets/screenshot-lamp.png)
+![Full player](assets/screenshot-full.png)
 
 One tap. One episode. Then it goes quiet on its own.
 
 A bedtime wind-down **Skill + web player** for **adults 18+** (AI-synthesized voice). The core idea is not "an AI that chats all night" — it is **a sound entrance that helps you put the phone down without thinking**. **Free public welfare on every platform — no paywall, no ads, no data collection.**
+
+> **v1.3.14**: Renamed "About the Author" to "About", now showing the current version, author and contact channels (feedback page / GitHub Issues; no WeChat ID or email published). The first English episode, *Rain on the Window*, moved from the incremental online catalog into the built-in library as episode 7, so the full offline APK and offline zip contain all seven episodes (eleven official audio files); the lite APK still bundles only episode 1. The CI full-APK size budget is raised to 8 MB to accommodate the English track, while the lite budget stays at 0.2 MB.
+
+> **v1.3.13**: Replaced the app icon and splash screens with a pure-vector "Night Moon" (2.2 KB VectorDrawable foreground + vector splash; icon resources down from 1.67 MB to about 80 KB). Secondary home entries are folded into "More", Skill docs are aligned with six built-in stories plus the incremental catalog, and CI now enforces a +0.2 MB APK size budget.
+
+> **v1.3.11**: Refreshed the Android app icon ("Night Moon"), removing the white frame caused by a white adaptive-icon background.
+
+> **v1.3.10**: Load failures now show an in-app page with a working back path instead of trapping you on a blank error screen.
+
+> **v1.3.9**: Fixed in-app links to the download page resolving to `localhost` instead of opening in the system browser; web behavior unchanged.
+
+> **v1.3.8**: Android "Import your own audio" now uses the standard SAF document picker, fixing file selection on some Chinese Android ROMs; still in-memory only, never saved or uploaded.
+
+> **v1.3.7**: Fixed the Android 15 status bar covering the top text (opted out of forced edge-to-edge and added safe-area padding); web features and audio are unchanged.
+
+> **v1.3.6**: Added "Import your own audio" — mp3 / m4a / wav / ogg, up to 100 MB, only audio you have the right to use. In-memory playback only: **not saved, not uploaded, filename never recorded or shown on the lock screen**, released on story switch or page close. The update card now shows the latest catalog release; lite-build copy clarifies streaming-only behavior.
+
+> **v1.3.5**: Added an incremental voice-pack catalog (`audio/catalog.json`) so new episodes appear online without reinstalling the app. The first English episode, *Rain on the Window*, launched here online-only; **since v1.3.14 it is bundled as built-in episode 7** in the full offline APK, and the catalog is reserved for future additions. Adding an episode means uploading one MP3, appending a catalog entry, and running `python scripts/check_catalog.py`.
+
+> **v1.3.4**: Android releases now ship two APKs — the full offline build (~61.01 MB, unchanged default) and a lite build (~14 MB, first episode bundled and the rest streamed via the existing online fallback chain); the same-origin download page shows both with checksums.
 
 > **v1.3.3**: the root URL `https://joge11791-web.github.io/sleep-companion/` now opens the invite page directly, and the poster QR codes and share links use that short link (the old `/invite/` still works); the market package now ships `invite/index.html` with a preflight assertion so the root page cannot 404; the Android offline APK is built and released automatically by GitHub Actions.
 
@@ -53,7 +77,7 @@ A bedtime wind-down **Skill + web player** for **adults 18+** (AI-synthesized vo
 3. **Leave a line at the door** — optional, not saved; reflects one fragment without probing; capped at three lines.
 4. **Boundary notice** — out-of-scope input stops the sound and shows one fixed gentle line; later input does not hide it; "Start again" clears it.
 
-Three episodes are ready: *Rainy Night Inn* (1), *Rainy Night Ferry* (2) and *Rainy Night Shop* (3). A small **"Swap episode"** link sits below the play button: the first episode is always the default, it only switches when tapped, wraps back to episode 1, never by date, and stays hidden while there is only one episode.
+Seven episodes are built in: *Rainy Night Inn* (1), *Rainy Night Ferry* (2), *Rainy Night Shop* (3), *Warm Lamp Cottage* (4), *By the Hearth* (5), *Warm Evening Breeze* (6) and the English *Rain on the Window* (7). A small **"Swap episode"** link sits below the play button: the first episode is always the default, it only switches when tapped, wraps back to episode 1, never by date, and stays hidden while there is only one episode.
 
 Lockscreen playback uses a single `<audio>` element plus the Media Session API, with no Web Audio graph on the story path, so mobile browsers keep playing in the background.
 
@@ -62,7 +86,7 @@ Lockscreen playback uses a single `<audio>` element plus the Media Session API, 
 ### 1. Web page (recommended, phone-friendly)
 
 - Online: <https://joge11791-web.github.io/sleep-companion/>
-- Local: open `web/index.html`; it reads `../audio/` first, then walks the `ONLINE_BASES` candidates (put a domestic mirror first, keep GitHub Pages as backup; status shows a soft preparing line), then the short rain loop, and only then locally synthesized soft rain. For fully offline use, take the `sleep-companion-offline-full.zip` release asset (all six mp3, ~32 MB) or keep the repository's `audio/` folder locally.
+- Local: open `web/index.html`; it reads `../audio/` first, then walks the `ONLINE_BASES` candidates (put a domestic mirror first, keep GitHub Pages as backup; status shows a soft preparing line), then the short rain loop, and only then locally synthesized soft rain. For fully offline use, take the `sleep-companion-offline-full.zip` release asset (all eleven official audio files, including the English episode) or keep the repository's `audio/` folder locally.
 - No account, no `localStorage`, no `fetch`, no saved chats; no network request besides loading the audio file.
 
 ### 2. Install as a Skill
@@ -80,7 +104,7 @@ Standard library only, no LLM, no network, no persistence.
 
 ## Audio assets
 
-The repository's `audio/` folder ships six audio files (~32 MB, same-origin for GitHub Pages; the Skill zip excludes them). The player matches [`audio/manifest.json`](audio/manifest.json):
+The repository's `audio/` folder ships eleven official audio files (seven episodes + 30-minute rain bed + 60-second fallback loop, ~39 MB) plus two 40-second previews, same-origin for GitHub Pages; the Skill zip excludes them. The player matches [`audio/manifest.json`](audio/manifest.json):
 
 | File | Purpose | Spec |
 | --- | --- | --- |
@@ -89,7 +113,9 @@ The repository's `audio/` folder ships six audio files (~32 MB, same-origin for 
 | `audio/bed_rain.mp3` | 60-second fallback rain loop | mono 48kbps, seamless 60-second loop |
 | `audio/teaser_rain.mp3` | 40-second preview on the invite page | mono 48kbps, 0:40 |
 
-See [`audio/README.md`](audio/README.md) for the mixing spec: voice and rain are mixed into one track, the bed ducks under speech, and the slowdown curve and final fade are baked in. Audio files are not packed into the lightweight Skill zip; the page resolves sound as local `../audio/` -> online candidates in order -> short rain loop -> synthesized pink noise. The voice is AI-synthesized and labelled on the page and in ID3 tags of all six mp3 files.
+Episodes 4–7 (*Warm Lamp Cottage*, *By the Hearth*, *Warm Evening Breeze*, and the English *Rain on the Window*) plus `teaser_lamp.mp3` are listed in [`audio/manifest.json`](audio/manifest.json); all seven episodes and official audio files carry ID3 AI-generated implicit labels.
+
+See [`audio/README.md`](audio/README.md) for the mixing spec: voice and rain are mixed into one track, the bed ducks under speech, and the slowdown curve and final fade are baked in. Audio files are not packed into the lightweight Skill zip; the page resolves sound as local `../audio/` -> online candidates in order -> short rain loop -> synthesized pink noise. The voice is AI-synthesized and labelled on the page and in ID3 tags of all official mp3 files.
 
 ## Project layout
 
